@@ -1,0 +1,144 @@
+/* 公告弹层：共用样式（自动弹 / 「📢 公告」按钮同一套） */
+@import "/pages/notice/notice-popup.wxss";
+
+/* 赛事卡片（对齐 web t-card） */
+.t-card.signed { border-color: rgba(233, 200, 119, 0.5); box-shadow: 0 0 0 1rpx rgba(233, 200, 119, .14), var(--inset); }
+.t-name { font-size: 30rpx; font-weight: 700; }
+
+/* 开赛时间条（对齐 web .t-when） */
+.t-when {
+  display: flex; align-items: center; gap: 14rpx;
+  margin-top: 14rpx; padding: 16rpx 20rpx; border-radius: var(--radius-s);
+  background: rgba(233, 200, 119, .07); border: 1rpx solid rgba(233, 200, 119, .16);
+  font-size: 24rpx; min-width: 0;
+}
+.t-when-k { flex: none; color: var(--gold); font-weight: 700; }
+.t-when-v {
+  flex: 1; min-width: 0; text-align: right; color: var(--text); font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* 指标三格（对齐 web .t-metrics） */
+.t-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12rpx; margin-top: 14rpx; }
+.t-metric {
+  min-width: 0; text-align: center; padding: 16rpx 8rpx;
+  background: rgba(255,255,255,.04); border: 1rpx solid rgba(255,255,255,.06);
+  border-radius: var(--radius-s);
+}
+.t-metric .b {
+  display: block; font-size: 32rpx; font-weight: 800; line-height: 1.2; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.t-metric .s {
+  display: block; margin-top: 4rpx; font-size: 20rpx; color: var(--dim);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.t-rules {
+  margin-top: 14rpx; padding: 14rpx 20rpx; border-radius: var(--radius-s);
+  background: rgba(233, 200, 119, .06); border: 1rpx solid rgba(233, 200, 119, .16);
+  color: var(--gold); font-size: 23rpx; line-height: 1.65;
+}
+
+/* 兼容旧类名（详情弹层等处仍可能引用） */
+.t-meta { display: flex; flex-wrap: wrap; gap: 8rpx 28rpx; font-size: 24rpx; color: var(--dim); margin-top: 12rpx; }
+.t-meta text { white-space: nowrap; }
+.t-meta .b { color: var(--gold); font-weight: 700; }
+
+.my-seat {
+  display: inline-flex; align-items: center;
+  margin-top: 14rpx; padding: 8rpx 20rpx;
+  background: rgba(233, 200, 119, .12); border: 1rpx solid rgba(233, 200, 119, .3);
+  border-radius: 999rpx; font-size: 24rpx; font-weight: 700; color: var(--gold);
+}
+
+.t-actions { display: flex; align-items: center; gap: 12rpx; margin-top: 20rpx; }
+.t-act-right { display: flex; align-items: center; gap: 8rpx; flex-shrink: 0; }
+.act-hint { font-size: 22rpx; color: var(--red); flex: 1; min-width: 0; }
+.act-hint-line { display: block; margin-top: 10rpx; font-size: 22rpx; color: var(--red); line-height: 1.55; }
+
+.p-notice {
+  background: rgba(255,159,67,.1); border: 1rpx solid rgba(255,159,67,.28);
+  border-radius: var(--radius-s); padding: 20rpx 24rpx;
+  font-size: 24rpx; color: #ffc078; line-height: 1.7; margin-bottom: 20rpx;
+}
+
+/* 详情弹窗 */
+.detail-hint { color: var(--gold); font-size: 24rpx; font-weight: 600; margin-right: auto; }
+.detail-sheet { max-height: 84vh; display: flex; flex-direction: column; }
+.detail-body { flex: 1; overflow-y: auto; }
+.detail-sheet .t-name { font-size: 32rpx; }
+
+.d-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12rpx; margin: 16rpx 0; }
+.d-box {
+  text-align: center; padding: 18rpx 6rpx;
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+  border: 1rpx solid rgba(255,255,255,.07); border-radius: var(--radius-s);
+  box-shadow: var(--inset);
+}
+.d-box .num {
+  font-size: 34rpx; font-weight: 800; line-height: 1.2;
+  background: var(--gold-grad); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--gold);
+}
+.d-box .num.blue { background: none; -webkit-text-fill-color: var(--blue); }
+.d-box .num.green { background: none; -webkit-text-fill-color: var(--green); }
+.d-box .num.red { background: none; -webkit-text-fill-color: var(--red); }
+.d-box .label { font-size: 22rpx; color: var(--dim); margin-top: 4rpx; }
+
+.d-card { margin: 8rpx 0; }
+.d-card-title { font-size: 26rpx; font-weight: 700; color: var(--text); margin-bottom: 4rpx; }
+
+.d-section { margin-top: 18rpx; }
+.d-section-title { font-size: 26rpx; font-weight: 700; margin-bottom: 10rpx; }
+/* 奖励圈表格样式见 app.wxss 的 .rw-table（赛事弹层与详情页共用） */
+
+.p-row {
+  display: flex; flex-direction: column; gap: 2rpx;
+  padding: 16rpx 20rpx; margin-bottom: 10rpx;
+  background: rgba(255,255,255,.04); border: 1rpx solid var(--line); border-radius: var(--radius-s);
+}
+.p-row.is-elim { opacity: .55; }
+.p-row.is-me { border-color: rgba(233, 200, 119, .5); }
+.p-name { font-size: 26rpx; font-weight: 600; }
+.p-sub { font-size: 22rpx; color: var(--dim); }
+.p-status { font-size: 22rpx; align-self: flex-end; }
+.p-status.green { color: var(--green); }
+.p-status.red { color: var(--red); }
+
+/* 参赛人员行（新）：头像 + 信息 + 状态 横向排布 */
+.p-row { flex-direction: row; align-items: center; gap: 16rpx; }
+.p-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2rpx; }
+.p-status { align-self: center; white-space: nowrap; }
+
+/* ===== V3 赛事卡片：竖向层级（类型 → 标题 → 标签 → 数据 → 时间 → 操作） ===== */
+.t-card { position: relative; padding: 26rpx 26rpx 22rpx; border-radius: 28rpx; overflow: hidden; }
+.t-head { display: flex; align-items: center; gap: 12rpx; }
+.t-head .grow { flex: 1; }
+.t-live { display: inline-flex; align-items: center; gap: 8rpx; font-size: 17rpx; font-weight: 800; letter-spacing: 2rpx; color: #ff819b; }
+.t-live-dot { width: 10rpx; height: 10rpx; border-radius: 50%; background: #ff4d6d; box-shadow: 0 0 12rpx #ff4d6d; animation: pLive 1.2s ease-in-out infinite; }
+@keyframes pLive { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+.t-name { margin-top: 16rpx; font-size: 36rpx; line-height: 1.35; font-weight: 800; color: #f4f8ff; letter-spacing: .5rpx; }
+.t-tags { margin-top: 12rpx; }
+.t-metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14rpx; margin: 22rpx 0 16rpx; }
+.t-metric {
+  padding: 16rpx 6rpx; border-radius: 20rpx; text-align: center;
+  background: rgba(255, 255, 255, .035);
+  border: 1rpx solid rgba(150, 180, 255, .10);
+}
+.t-metric .b { display: block; font-size: 32rpx; font-weight: 800; color: #eaf1ff; line-height: 1.2; }
+.t-metric .b .s2 { font-size: 21rpx; color: #8fa2c4; font-weight: 500; }
+.t-metric .s { display: block; margin-top: 4rpx; font-size: 19rpx; color: #8fa2c4; }
+.t-when {
+  display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
+  padding: 14rpx 20rpx; border-radius: 20rpx; font-size: 22rpx; color: #dfe8ff;
+  background: linear-gradient(90deg, rgba(124, 92, 255, .16), rgba(77, 208, 255, .05));
+  border: 1rpx solid rgba(124, 92, 255, .22);
+}
+.t-when-k { color: #9fb2d6; }
+.t-index {
+  position: absolute; right: 22rpx; bottom: 14rpx;
+  font-size: 84rpx; font-weight: 900; letter-spacing: -4rpx; line-height: 1;
+  color: rgba(150, 180, 255, .05); pointer-events: none;
+}
+.t-actions { margin-top: 20rpx; }

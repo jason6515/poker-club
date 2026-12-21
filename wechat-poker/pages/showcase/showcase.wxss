@@ -1,0 +1,175 @@
+/* 选手风采：极光 Hero + 相册网格卡片（与 web 端 .sc-* 同设计语言） */
+.sc-hero {
+  position: relative; text-align: center; overflow: hidden;
+  padding: 40rpx 24rpx 30rpx; margin-bottom: 22rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(160deg, rgba(124,92,255,.22), rgba(77,208,255,.12) 60%, rgba(5,6,14,.2));
+  border: 1rpx solid rgba(150,180,255,.18);
+}
+.sc-hero-glow {
+  position: absolute; left: 50%; top: -60%; width: 560rpx; height: 560rpx;
+  transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,92,255,.5), rgba(124,92,255,0));
+  filter: blur(30rpx); opacity: .55; pointer-events: none;
+}
+.sc-hero-kicker {
+  position: relative; font-size: 19rpx; letter-spacing: 8rpx; font-weight: 700;
+  color: #8fb2ff; text-transform: uppercase; margin-bottom: 12rpx;
+}
+.sc-hero-title {
+  position: relative; font-size: 48rpx; font-weight: 900; letter-spacing: 2rpx;
+  color: #f6f9ff; text-shadow: 0 2rpx 24rpx rgba(124,92,255,.5);
+}
+.sc-hero-sub { position: relative; margin-top: 12rpx; font-size: 23rpx; color: #93a8cc; }
+
+.sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20rpx; }
+.sc-card {
+  position: relative; border-radius: 26rpx; overflow: hidden;
+  background: linear-gradient(168deg, rgba(18,26,48,.92), rgba(9,13,26,.96));
+  border: 1rpx solid rgba(150,180,255,.18);
+  box-shadow: 0 18rpx 44rpx rgba(0,0,0,.42);
+}
+/* 卡片顶部极光高光线 */
+.sc-card::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3rpx; z-index: 3;
+  background: linear-gradient(90deg, transparent, rgba(124, 92, 255, .7), rgba(77, 208, 255, .6), transparent);
+  opacity: .7; pointer-events: none;
+}
+/* 内描边流光，按压时金边更显质感 */
+.sc-card { position: relative; }
+.sc-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: 26rpx; pointer-events: none;
+  box-shadow: inset 0 0 0 1rpx rgba(150, 180, 255, 0);
+  transition: box-shadow .25s ease;
+}
+.sc-photo { position: relative; width: 100%; height: 400rpx; overflow: hidden; background: #0a0f1e; }
+.sc-photo-img { width: 100%; height: 100%; display: block; }
+.sc-photo-fallback {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  font-size: 90rpx; color: #c4b5fd;
+  background: linear-gradient(150deg, #171a3a, #241b4d);
+}
+.sc-photo-glow {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 62%;
+  background: linear-gradient(to top, rgba(5, 6, 14, .95), rgba(5, 6, 14, .35) 50%, transparent);
+  pointer-events: none;
+}
+/* 照片底部叠加选手名（杂志封面式），让卡片更高级 */
+.sc-photo-name {
+  position: absolute; left: 16rpx; right: 16rpx; bottom: 14rpx; z-index: 2;
+  font-size: 28rpx; font-weight: 800; letter-spacing: 1rpx; color: #fff;
+  text-shadow: 0 2rpx 12rpx rgba(0, 0, 0, .85);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sc-body { padding: 16rpx 18rpx 22rpx; }
+.sc-name { font-size: 30rpx; font-weight: 800; color: #ffffff; }
+.sc-tags { display: flex; flex-wrap: wrap; gap: 8rpx; margin: 10rpx 0 4rpx; }
+.sc-tag {
+  padding: 3rpx 14rpx; border-radius: 999rpx; font-size: 20rpx; font-weight: 700;
+  color: #cdb8ff; background: rgba(124,92,255,.14); border: 1rpx solid rgba(124,92,255,.4);
+}
+.sc-slogan { font-size: 22rpx; color: #9fb2d6; font-style: italic; margin: 6rpx 0; line-height: 1.5; }
+.sc-achs { margin-top: 8rpx; display: flex; flex-direction: column; gap: 4rpx; }
+.sc-ach { font-size: 21rpx; color: #ffd98a; line-height: 1.5; }
+
+/* ===== V3 风采页：数据 Hero + 焦点主卡 + 相册网格 ===== */
+.sc-hero-stats { position: relative; display: flex; justify-content: center; gap: 12rpx; flex-wrap: wrap; margin-top: 24rpx; }
+.sc-hero-stats text {
+  font-size: 20rpx; color: #9fb2d6; padding: 10rpx 20rpx; border-radius: 999rpx;
+  background: rgba(255, 255, 255, .05); border: 1rpx solid rgba(150, 180, 255, .16);
+}
+.sc-hero-stats .b { color: #fff; font-size: 26rpx; margin-right: 6rpx; font-weight: 800; }
+
+.sc-featured {
+  display: flex; flex-direction: column;
+  border-radius: 30rpx; overflow: hidden; margin-bottom: 24rpx;
+  border: 1rpx solid rgba(150, 180, 255, .18);
+  background: linear-gradient(160deg, rgba(20, 28, 52, .96), rgba(8, 12, 24, .99));
+  box-shadow: 0 24rpx 60rpx rgba(0, 0, 0, .45);
+}
+.sc-featured-media { position: relative; width: 100%; height: 420rpx; background: #0a0f1e; overflow: hidden; }
+.sc-featured-img { width: 100%; height: 100%; display: block; }
+.sc-featured-media .sc-photo-fallback { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 100rpx; }
+.sc-featured-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(8, 12, 24, .96), rgba(8, 12, 24, 0) 62%); }
+.sc-featured-badge {
+  position: absolute; top: 20rpx; left: 20rpx; padding: 8rpx 18rpx; border-radius: 999rpx;
+  font-size: 16rpx; font-weight: 800; letter-spacing: 4rpx; color: #06111f;
+  background: linear-gradient(120deg, #7c5cff, #4dd0ff);
+}
+.sc-featured-body { padding: 24rpx 26rpx 30rpx; display: flex; flex-direction: column; gap: 10rpx; }
+.sc-featured-kicker { font-size: 18rpx; letter-spacing: 4rpx; font-weight: 700; color: #8fb2ff; }
+.sc-featured-name { font-size: 44rpx; font-weight: 900; color: #fff; line-height: 1.2; }
+.sc-featured-slogan {
+  margin: 2rpx 0; padding-left: 18rpx; font-size: 23rpx; font-style: italic; color: #b9c8e8;
+  border-left: 3rpx solid rgba(124, 92, 255, .65); line-height: 1.55;
+}
+.sc-featured-achs { display: flex; flex-direction: column; gap: 6rpx; margin-top: 4rpx; }
+.sc-featured-ach { font-size: 22rpx; color: #ffd98a; line-height: 1.5; }
+
+.sc-rank {
+  position: absolute; top: 16rpx; right: 16rpx; padding: 4rpx 14rpx; border-radius: 999rpx;
+  font-size: 18rpx; font-weight: 900; letter-spacing: 1rpx; color: rgba(255, 255, 255, .82);
+  background: rgba(0, 0, 0, .4); border: 1rpx solid rgba(255, 255, 255, .2);
+}
+
+/* ===== 风采：视频媒体 + 质感增强 ===== */
+.sc-video-img, .sc-featured-img { background: #000; }
+.sc-photo-img { background: #000; }
+.sc-video-badge {
+  position: absolute; left: 16rpx; bottom: 16rpx; z-index: 3;
+  padding: 4rpx 16rpx; border-radius: 999rpx;
+  font-size: 18rpx; font-weight: 800; letter-spacing: 1rpx; color: #06111f;
+  background: linear-gradient(120deg, #7c5cff, #4dd0ff);
+  box-shadow: 0 8rpx 22rpx rgba(77, 140, 255, .35);
+}
+/* 焦点主卡外圈流光 */
+.sc-featured { position: relative; }
+.sc-featured::after {
+  content: ""; position: absolute; inset: 0; border-radius: 30rpx; pointer-events: none;
+  box-shadow: 0 0 0 2rpx rgba(124, 92, 255, .35), 0 0 60rpx rgba(124, 92, 255, .22);
+}
+.sc-card { position: relative; }
+
+/* ===== V3 风采动效：极光漂浮 / 主卡淡入 / 卡片抬升 ===== */
+.sc-hero {
+  background: radial-gradient(120% 120% at 20% 10%, rgba(124, 92, 255, .22), transparent 60%),
+              radial-gradient(120% 120% at 90% 30%, rgba(77, 208, 255, .18), transparent 55%),
+              linear-gradient(160deg, rgba(14, 19, 38, .92), rgba(8, 11, 22, .96));
+}
+.sc-hero-glow { animation: scFloat 8s ease-in-out infinite; }
+@keyframes scFloat { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(0, -12rpx, 0) scale(1.06); } }
+.sc-featured-anim { animation: scFade .55s ease; }
+@keyframes scFade { from { opacity: 0; transform: translateY(16rpx); } to { opacity: 1; transform: none; } }
+.sc-card { animation: scFade .5s both; transition: transform .25s ease; }
+.sc-card:active { transform: scale(.985); }
+.sc-card:active::after { box-shadow: inset 0 0 0 1rpx rgba(233, 200, 119, .5), 0 0 30rpx rgba(233, 200, 119, .22); }
+.sc-featured-dots { display: flex; gap: 10rpx; margin-top: 16rpx; }
+.sc-featured-dots i {
+  width: 12rpx; height: 12rpx; border-radius: 999rpx; background: rgba(255, 255, 255, .25);
+}
+.sc-featured-dots i.on {
+  width: 34rpx; background: linear-gradient(90deg, #7c5cff, #4dd0ff);
+  box-shadow: 0 0 14rpx rgba(124, 92, 255, .8);
+}
+
+/* 网格卡片：轻触反馈，与 web 端 hover 抬升一致的手感 */
+.sc-card { transition: transform .18s ease, box-shadow .18s ease; }
+.sc-card:active { transform: scale(.985); }
+
+/* 视频：封面 + 居中播放按钮，点击全屏预览播放（pointer-events:none 让点击落到容器 bindtap）*/
+.sc-play-mask { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2; pointer-events: none; }
+.sc-play-btn { width: 88rpx; height: 88rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34rpx; color: #fff; padding-left: 6rpx; background: rgba(8,12,24,.55); border: 2rpx solid rgba(255,255,255,.72); box-shadow: 0 8rpx 30rpx rgba(0,0,0,.45); }
+
+/* 风采视频：内联播放器铺满媒体区；装饰叠加层不拦截视频控件点击 */
+.sc-media-video { width: 100%; height: 100%; display: block; background: #000; }
+.sc-featured-shade, .sc-featured-badge, .sc-photo-glow, .sc-photo-name, .sc-video-badge, .sc-rank, .sc-play-mask, .sc-play-btn { pointer-events: none; }
+
+/* 视频右下角「全屏」按钮：可点击进入全屏播放（其它装饰层 pointer-events:none 不拦截） */
+.sc-fs-btn {
+  position: absolute; right: 14rpx; bottom: 14rpx; z-index: 5;
+  width: 56rpx; height: 56rpx; border-radius: 12rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30rpx; color: #fff; pointer-events: auto;
+  background: rgba(8, 12, 24, .58); border: 1rpx solid rgba(255, 255, 255, .55);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, .4);
+}

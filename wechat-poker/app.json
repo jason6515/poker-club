@@ -1,0 +1,41 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/events/events",
+    "pages/history/history",
+    "pages/rank/rank",
+    "pages/mine/mine",
+    "pages/detail/detail",
+    "pages/profile/profile",
+    "pages/showcase/showcase",
+    "pages/notice/notice",
+    "pages/notice/webview"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#070a12",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "智竞俱乐部",
+    "backgroundColor": "#070a12",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#93a3bb",
+    "selectedColor": "#e9c877",
+    "backgroundColor": "#090d15",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/events/events", "text": "赛事" },
+      { "pagePath": "pages/rank/rank", "text": "排名" },
+      { "pagePath": "pages/history/history", "text": "战绩" },
+      { "pagePath": "pages/showcase/showcase", "text": "风采" },
+      { "pagePath": "pages/mine/mine", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "usingComponents": {
+    "avatar": "/components/avatar/index"
+  },
+  "sitemapLocation": "sitemap.json"
+}

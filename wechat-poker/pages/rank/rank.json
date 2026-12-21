@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "排名",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "avatar": "../../components/avatar/index"
+  }
+}

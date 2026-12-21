@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="Xyzi11N7XFBWwYTENEWWzE">
+<head data-page-node-id="qigDSBNUxUkdMCukJtGBiY">
+  <meta charset="UTF-8" data-page-node-id="auKPcw9qCOVBnZdr9wHSNX">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="rklcg3UfIvp6oHLAiglvLz">
+  <title>智竞赛事管理后台</title>
+  <link rel="stylesheet" href="css/common.css" data-page-node-id="A3UotKdTPGNjZTCotIJPQi">
+  <link rel="stylesheet" href="css/admin.css" data-page-node-id="EEYTAEMJoqmQFQKIccsjiD">
+</head>
+<body data-role="admin" data-page-node-id="GsSR2mb2FzashXjRwvGFhL">
+
+<!-- 管理员登录 / 初始化遮罩层（未登录时整个后台不可见） -->
+<div id="adminLoginOverlay" class="admin-login-overlay" data-page-node-id="xq9H7y2qNx06MHF5x0hAgD">
+  <div class="admin-login-card" data-page-node-id="8iYIE7hPwhr34Pu69ukFXm">
+    <div class="admin-login-logo" data-page-node-id="GNbTqRfLcHdjiRBxZW4FBJ">&#127183;</div>
+    <div class="admin-login-title" id="adminLoginTitle" data-page-node-id="BGmtaJIA097BvqD7RC5KXv">管理员登录</div>
+    <div class="admin-login-sub" id="adminLoginSub" data-page-node-id="gBVVGNLoDYXaVkgA1DdPw3">智竞赛事管理系统</div>
+    <form id="adminLoginForm" autocomplete="on" data-page-node-id="cKZquYSY8KoFbIsvR79If2">
+      <!-- R58：登录方式切换（密码 / 验证码）。验证码渠道均未就绪时整块隐藏，界面与旧版一致 -->
+      <div class="via-chips admin-login-modes" id="adminLoginModeBox" style="display:none;" data-page-node-id="R58LoginModeBox">
+        <div class="via-chip on" data-mode="password" onclick="setAdminLoginMode('password')">密码登录</div>
+        <div class="via-chip" data-mode="code" onclick="setAdminLoginMode('code')">验证码登录</div>
+      </div>
+      <div id="adminPwPanel" data-page-node-id="R58PwPanel">
+      <div class="form-group" data-page-node-id="hzbT3PGcbxRDX7DRMU9Y2f">
+        <label class="form-label" for="adminUsername" data-page-node-id="M0T93jXG4n9AGngGJLAUNe">用户名 / 手机号</label>
+        <input class="input" id="adminUsername" autocomplete="username" placeholder="用户名 / 绑定手机号 / 已验证邮箱" maxlength="40" data-page-node-id="CYKGBsdHzYP5YumlwPAFLp">
+      </div>
+      <!-- R53：首次初始化可选绑定手机号（日常登录模式隐藏，账号仍可用用户名或手机号登录） -->
+      <div class="form-group" id="adminPhoneGroup" style="display:none;" data-page-node-id="R53PhoneGroup">
+        <label class="form-label" for="adminPhone">绑定手机号（可选）</label>
+        <input class="input" id="adminPhone" type="tel" autocomplete="tel" maxlength="11" placeholder="11 位手机号，绑定后可用手机号登录" data-page-node-id="R53PhoneInput">
+      </div>
+      <div class="form-group" data-page-node-id="8S8qzKElPGo61DC3uLqFUf">
+        <label class="form-label" for="adminPassword" data-page-node-id="xJZkAT5iH2dWUdEbAQJFCG">密码</label>
+        <div class="pw-wrap">
+          <input class="input" id="adminPassword" type="password" autocomplete="current-password" placeholder="请输入密码" maxlength="32" data-page-node-id="Q4MtuZz56crINDpId13dp7">
+          <button type="button" class="pw-eye" onclick="togglePw('adminPassword', this)" title="显示/隐藏">&#128065;</button>
+        </div>
+      </div>
+      </div>
+      <!-- 验证码登录面板：邮箱 / 手机二选一，免密码 -->
+      <div id="adminCodePanel" style="display:none;" data-page-node-id="R58CodePanel">
+        <div class="via-chips" id="adminCodeViaBox" data-page-node-id="R58CodeViaBox">
+          <div class="via-chip on" data-via="email" onclick="setAdminCodeVia('email')">邮箱验证码</div>
+          <div class="via-chip" data-via="phone" onclick="setAdminCodeVia('phone')">手机验证码</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="adminCodeAccount" id="adminCodeAccountLabel">管理员邮箱</label>
+          <input class="input" id="adminCodeAccount" placeholder="管理员已绑定的邮箱" maxlength="60" autocomplete="off">
+          <div class="field-tip" id="adminCodeViaTip"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="adminLoginCode">验证码</label>
+          <div class="code-row">
+            <input class="input" id="adminLoginCode" maxlength="6" placeholder="收到的验证码" autocomplete="one-time-code">
+            <button type="button" class="btn btn-outline btn-code" id="adminLoginCodeBtn" onclick="sendAdminLoginCode()">获取验证码</button>
+          </div>
+          <div class="code-hint" id="adminLoginCodeHint"></div>
+        </div>
+      </div>
+      <div class="admin-login-error" id="adminLoginError" data-page-node-id="AEH22iMUux2LmzDGidPzgE"></div>
+      <button type="submit" class="btn btn-gold btn-block" id="adminLoginBtn" data-page-node-id="exrZyAZQ6wVJlEGPOrFMaQ">登 录</button>
+      <div class="admin-login-hint" id="adminLoginHint" data-page-node-id="s1oCZvFoZlXxuxWDzhlN8Y"></div>
+      <div class="admin-login-ver" id="adminLoginVer"></div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-layout" id="adminLayout" style="display:none;" data-page-node-id="AU6rZIV99sDzBVVDBzR3H6">
+  <!-- 侧边栏 -->
+  <aside class="sidebar" data-page-node-id="AECStLL504OFqPEKLwBoEa">
+    <div class="sidebar-header" data-page-node-id="wkQPHAXpuxmhGYhekTZQAs">
+      <div class="club-name" id="clubName" data-page-node-id="EVTIpLqCTREVojope49gsY">智竞俱乐部</div>
+      <div class="club-sub" data-page-node-id="YKX42M7eAcOOGo2aTWToc8">比赛管理系统</div>
+      <!-- 多门店：当前门店切换器（超管可选全部门店/指定门店；店长固定为本店，只读） -->
+      <div id="storeSwitch" style="display:none; margin-top:10px;">
+        <select id="storeSelect" onchange="onStoreChange(this.value)" style="width:100%; padding:5px 8px; border-radius:6px; font-size:12px; background:rgba(255,255,255,.08); color:inherit; border:1px solid rgba(255,255,255,.18);"></select>
+      </div>
+    </div>
+    <nav class="sidebar-nav" data-page-node-id="xXnu5OX6YEu8qEoG1w6YtC">
+      <div class="nav-item active" data-page="dashboard" data-page-node-id="cSAvJQFtf4DeMWOENTsjK3">
+        <span class="nav-icon" data-page-node-id="9MmeatoNTDEyyPJ9GPwXBO">&#9889;</span>
+        <span data-page-node-id="nInVidErbp2BwW7vFnSYHU">赛事总览</span>
+      </div>
+      <div class="nav-item" data-page="tournament" data-page-node-id="iy8RFM0Ls2XuECidcMnIeG">
+        <span class="nav-icon" data-page-node-id="Fnnnm6eCFMBHdxNkcHA39d">&#127183;</span>
+        <span data-page-node-id="9BcWSWijdbmQh5p7SiOeqa">当前比赛</span>
+      </div>
+      <div class="nav-item" data-page="players" data-page-node-id="KjeGMaBNp1xBWnA14rfmTG">
+        <span class="nav-icon" data-page-node-id="Fy14qEEBmyDCZIAWxHksqQ">&#128100;</span>
+        <span data-page-node-id="zqNNtRo4UhEedAPo6FjSpl">选手管理</span>
+      </div>
+      <div class="nav-item" data-page="members" data-page-node-id="FprK0Zqrq4e69zAgWvKwoY">
+        <span class="nav-icon" data-page-node-id="mevRAT9VrTPE9EGMdECEFT">&#127873;</span>
+        <span data-page-node-id="0RTOp13mMLhEjUO9RBPdYE">会员管理</span>
+      </div>
+      <!-- 多门店：门店（分店）管理，分店财务独立 -->
+      <div class="nav-item" data-page="stores" data-page-node-id="navStoresItem">
+        <span class="nav-icon" data-page-node-id="navStoresIcon">&#127978;</span>
+        <span data-page-node-id="navStoresText">门店管理</span>
+      </div>
+      <div class="nav-item" data-page="blinds" data-page-node-id="kCQG3Ha6ewjr8H1Y6Lecn3">
+        <span class="nav-icon" data-page-node-id="AoiYAs8YT8AcdDjdVxGafp">&#128200;</span>
+        <span data-page-node-id="ct4pKWT8Yn1viK5W9MKONm">盲注结构</span>
+      </div>
+      <div class="nav-item" data-page="payouts" data-page-node-id="qrTWNWPeI1BgKh19zarqr3">
+        <span class="nav-icon" data-page-node-id="QxLYyqLwYsfRTWFIkgMqAp">&#127942;</span>
+        <span data-page-node-id="Bc1qCFZFvXYKNTQARz4GoX">奖励圈分配</span>
+      </div>
+      <div class="nav-item" data-page="whitelist" data-page-node-id="c5JRRDMRfY3bZCehDBxUrt">
+        <span class="nav-icon" data-page-node-id="5SR1X0oaWuxlX44BiXmfJS">&#10024;</span>
+        <span data-page-node-id="iIc8AGxLuGsBPO9A6bQU87">免票白名单</span>
+      </div>
+      <div class="nav-item" data-page="rankings" data-page-node-id="NyDsAvLAuzLIZuNe7e1WMy">
+        <span class="nav-icon" data-page-node-id="Ontjo1vjqQv8iB9pjNol3M">&#127941;</span>
+        <span data-page-node-id="uSw9IFKNPWRbEe4sND0t8B">榜单排名</span>
+      </div>
+      <!-- 选手风采：相册式展示选手照片/标签/口号/战绩，后台开关控制用户端是否展示 -->
+      <div class="nav-item" data-page="showcase" id="navShowcase" data-page-node-id="navShowcaseItem">
+        <span class="nav-icon" data-page-node-id="navShowcaseIcon">&#127775;</span>
+        <span data-page-node-id="navShowcaseText">选手风采</span>
+      </div>
+      <!-- 第三十二轮：赛事统计（冠军 / 进圈名次人员，仅统计展示） -->
+      <div class="nav-item" data-page="stats" data-page-node-id="fteNcEmXx8UCjSRwp3StAt">
+        <span class="nav-icon" data-page-node-id="5TG5uN1DmIIi3S9QgvQV3r">&#128200;</span>
+        <span data-page-node-id="E6amYnVw3XAUFB8KcEh00q">赛事统计</span>
+      </div>
+      <div class="nav-item" data-page="oplogs" data-page-node-id="4yw1egDQ8sNHNFgnUVsLu1">
+        <span class="nav-icon" data-page-node-id="FM2neqfwtGyAHjZH3PqDr5">&#128221;</span>
+        <span data-page-node-id="f4xKVmdiV9VTnuvWM2lFHm">操作日志</span>
+      </div>
+      <!-- 第三十轮：全局流水（充值/发门票/发月票/扣票等），仅超级管理员可见 -->
+      <div class="nav-item" data-page="transactions" id="navTransactions" style="display:none;" data-page-node-id="F7x5SyvuwsSoao1JxuU7hk">
+        <span class="nav-icon" data-page-node-id="Al7ISCQr8xvQNzguTzubBz">&#128176;</span>
+        <span data-page-node-id="aYmqdN1B6cwcOnjmdo6cxz">全局流水</span>
+      </div>
+      <!-- 第二十二轮：系统设置仅超级管理员可见 -->
+      <div class="nav-item" data-page="settings" id="navSettings" style="display:none;" data-page-node-id="yGaxhBhi49C1QCmA2XRLlQ">
+        <span class="nav-icon" data-page-node-id="RvljSnxRDphc3D1NXbXtFM">&#9881;&#65039;</span>
+        <span data-page-node-id="7Pi6aBr450ObExPHuyywbx">系统设置</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer" data-page-node-id="FYH4yhY2GgFXr9AIhMTRHo">
+      <div class="sync-status" id="syncStatus" data-page-node-id="UwqOXFCKfxOPhpB7K9pZL5">
+        <span class="sync-dot" id="syncDot" data-page-node-id="FzRUBYJaarEmIfJKsCr5Ls"></span>
+        <span id="syncText" data-page-node-id="NgH9E6UNcIxTJITpKo4bwB">未连接同步</span>
+      </div>
+      <div style="margin-top: 12px;" data-page-node-id="UmaO9zyV2mkF1ykJu6VsoM">
+        <a href="screen.html" target="_blank" class="btn btn-gold btn-sm" style="width: 100%;" data-page-node-id="yGo2VO5PEfwUALAAXGfQb7">
+          &#128250; 打开大屏
+        </a>
+      </div>
+      <div style="margin-top: 8px;" data-page-node-id="C5fwnEfVkaQ2oe4llYPwlL">
+        <button class="btn btn-sm" id="adminChangePwdBtn" style="width: 100%;" onclick="showMyPasswordModal()" data-page-node-id="3AjtusY3TfRnpfuF3gungh">
+          &#128273; 修改密码
+        </button>
+      </div>
+      <div style="margin-top: 8px;" data-page-node-id="R53MyPhoneBtnRow">
+        <button class="btn btn-sm" id="adminBindPhoneBtn" style="width: 100%;" onclick="showMyPhoneModal()" title="绑定后可用手机号 + 密码登录后台" data-page-node-id="R53MyPhoneBtn">
+          &#128241; 绑定 / 修改手机号
+        </button>
+      </div>
+      <div style="margin-top: 8px;" data-page-node-id="R68MyEmailBtnRow">
+        <button class="btn btn-sm" id="adminBindEmailBtn" style="width: 100%;" onclick="showMyEmailModal()" title="绑定后可用邮箱 + 密码 / 邮箱验证码登录后台" data-page-node-id="R68MyEmailBtn">
+          &#128231; 绑定 / 修改邮箱
+        </button>
+      </div>
+      <div style="margin-top: 8px;" data-page-node-id="W5nj5MCJ7aNGy1sOJgLQVt">
+        <button class="btn btn-sm" id="adminLogoutBtn" style="width: 100%;" onclick="adminLogout()" data-page-node-id="64FvpVHwtnOr4m0TwxGoVQ">
+          &#128682;&#65039; 退出登录
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main class="main-content" data-page-node-id="DHUg5mqTw7SI2bguhmY1G1">
+    <div class="main-header" data-page-node-id="uW4wqC3ZrP6bIJ9gE9c8qK">
+      <div class="page-title" id="pageTitle" data-page-node-id="Y480nvD6QHZAQdiXJbelkU">赛事总览</div>
+      <div class="header-actions" id="headerActions" data-page-node-id="y80MWpuGq6dbXP1woPGl7n"></div>
+    </div>
+    <div class="main-body" id="mainBody" data-page-node-id="YCzuxeWJKQqAowRCfdcNDF">
+      <!-- 动态内容 -->
+    </div>
+  </main>
+</div>
+
+<!-- 弹窗容器 -->
+<div id="modalContainer" data-page-node-id="wK7dxydoi2GNHJBA3uwmsW"></div>
+<div id="toast-container" data-page-node-id="0136AYGwfSGtpFoEMD7Xqt"></div>
+
+<script>
+  // 登录页/后台首页先从服务器拉取俱乐部名称，避免管理端修改后登录页仍显示默认名
+  (function() {
+    function applyClubName(name) {
+      if (!name) return;
+      const clubEl = document.getElementById('clubName');
+      const subEl = document.getElementById('adminLoginSub');
+      if (clubEl) clubEl.textContent = name;
+      if (subEl && subEl.dataset.serverName !== '1') {
+        subEl.textContent = name + ' 比赛管理系统';
+        subEl.dataset.serverName = '1';
+      }
+    }
+    function applyLogo(logo) {
+      if (!logo) return;
+      const el = document.getElementById('adminLoginLogo') || document.querySelector('.admin-login-logo');
+      if (!el) return;
+      if (/^data:image\//.test(logo)) {
+        // 固定方形容器 + object-fit: contain（样式见 admin.css），避免被拉伸/裁切
+        el.classList.add('has-logo');
+        el.innerHTML = '<img src="' + logo + '" alt="logo">';
+      } else {
+        el.classList.remove('has-logo');
+        el.textContent = logo;
+      }
+    }
+    try {
+      const base = (typeof location !== 'undefined' && location.origin) || '';
+      // 公网部署 API Key 鉴权：/api/config 也需要带 key，否则 401（登录页会拿不到俱乐部名称）
+      const key = (typeof window !== 'undefined' && window.__POKER_API_KEY__) || '';
+      fetch(base + '/api/config', {
+        method: 'GET',
+        cache: 'no-cache',
+        headers: key ? { 'X-API-Key': key } : {},
+      })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => { if (data && data.clubName) applyClubName(data.clubName); if (data && data.logo) applyLogo(data.logo); })
+        .catch(() => {});
+    } catch (e) {}
+  })();
+</script>
+<script src="js/lib/qrcode.js"></script>
+<script src="js/blinds.js"></script>
+<script src="js/store.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

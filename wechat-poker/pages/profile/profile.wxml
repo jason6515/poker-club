@@ -1,0 +1,60 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="loading"><view class="dot"></view><view class="dot"></view><view class="dot"></view></view>
+  <view wx:elif="{{!user}}" class="empty"><view class="icon">👤</view><view>无法加载选手档案</view></view>
+
+  <block wx:else>
+    <view class="card card--glow head-card">
+      <avatar name="{{user.nickname}}" src="{{user.avatar}}" size="lg" />
+      <view class="bold" style="font-size:36rpx;margin-top:14rpx;">{{user.nickname}}</view>
+      <view class="tiny muted" style="margin-top:6rpx;">{{user.memberNoFormatted}}</view>
+      <view class="row wrap gap" style="margin-top:12rpx;gap:10rpx;justify-content:center;">
+        <text class="badge gold" wx:if="{{user.tierText}}">{{user.tierText}}</text>
+        <text class="badge">👑 冠军卡 {{user.championCards}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">战绩统计<text class="sub" wx:if="{{hasSeason}}">（本赛季：{{user.seasonName}}）</text></view>
+      <view class="stats">
+        <view class="stat-box"><view class="num">{{stats.lifetime.participations||0}}</view><view class="label">总参赛</view></view>
+        <view class="stat-box"><view class="num">{{stats.lifetime.cashes||0}}</view><view class="label">总进圈</view></view>
+        <view class="stat-box"><view class="num">{{stats.lifetime.wins||0}}</view><view class="label">总冠军</view></view>
+        <view class="stat-box"><view class="num">{{stats.lifetime.points||0}}</view><view class="label">总积分</view></view>
+      </view>
+      <view class="stats" style="margin-top:12rpx;" wx:if="{{hasSeason}}">
+        <view class="stat-box"><view class="num">{{stats.season.participations||0}}</view><view class="label">本赛季参赛</view></view>
+        <view class="stat-box"><view class="num">{{stats.season.cashes||0}}</view><view class="label">本赛季进圈</view></view>
+        <view class="stat-box"><view class="num">{{stats.season.wins||0}}</view><view class="label">本赛季冠军</view></view>
+        <view class="stat-box"><view class="num">{{stats.season.points||0}}</view><view class="label">本赛季积分</view></view>
+      </view>
+      <view class="tiny muted" style="margin-top:12rpx;" wx:if="{{hasSeason}}">
+        上排为总计（全部累计） · 下排为本赛季
+      </view>
+      <view class="tiny muted" style="margin-top:12rpx;" wx:else>
+        上排为总计（全部累计）；尚未配置赛季
+      </view>
+    </view>
+
+    <!-- 注册用户之间不可查看他人详细战绩：可见性由服务端 canViewHistory 判定，非本人整块不渲染 -->
+    <block wx:if="{{canViewHistory}}">
+      <view class="section-title">最近战绩 <text class="sub">{{recent.length}} 场</text></view>
+      <view wx:if="{{recent.length===0}}" class="empty"><view class="icon">📊</view><view>暂无比赛记录</view></view>
+      <view class="list-item" wx:for="{{recent}}" wx:key="index">
+        <view class="list-head">
+          <view class="grow">
+            <view class="row wrap" style="gap:10rpx;">
+              <text class="bold">{{item.name}}</text>
+              <text class="badge {{item.typeClass}}">{{item.typeLabel}}</text>
+            </view>
+          </view>
+          <text class="{{item.isChampion?'gold':''}} bold">{{item.rankText}}</text>
+        </view>
+        <view class="tiny muted" style="margin-top:10rpx;">
+          <text wx:if="{{item.startedText || item.finishedText}}">开赛 {{item.startedText||'—'}} · 结束 {{item.finishedText||'—'}}</text>
+          <text wx:else>{{item.dateText}}</text>
+        </view>
+        <view class="tiny muted" style="margin-top:4rpx;">{{item.totalPlayers}}人参赛<text wx:if="{{item.points}}"> · ⭐ +{{item.points}} 分</text></view>
+      </view>
+    </block>
+  </block>
+</view>

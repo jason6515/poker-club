@@ -1,0 +1,10 @@
+{
+  "name": "pokerclub-setup",
+  "version": "1.0.0",
+  "bin": "setup-entry.js",
+  "pkg": {
+    "scripts": ["setup-entry.js"],
+    "assets": ["payload/**"],
+    "targets": ["node22-win-x64"]
+  }
+}

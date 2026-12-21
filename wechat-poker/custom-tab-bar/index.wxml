@@ -1,0 +1,8 @@
+<view class="tab-bar {{hidden?'tab-bar--hidden':''}}">
+  <!-- 用 hidden 而非 block+wx:if：避免流程节点嵌套触发渲染层 FLOW_DEPTH 错误 -->
+  <view wx:for="{{list}}" wx:key="text" hidden="{{item.hidden}}"
+        class="tab-item {{selected===index?'on':''}}" data-index="{{index}}" bindtap="onTap">
+    <view class="tab-icon">{{item.icon}}</view>
+    <view class="tab-text">{{item.text}}</view>
+  </view>
+</view>

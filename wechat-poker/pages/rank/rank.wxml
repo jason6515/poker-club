@@ -1,0 +1,136 @@
+<view class="page page--tab">
+
+  <!-- 我的排名摘要（居中，对齐 web mine-card） -->
+  <view class="card card--gold mine-rank" wx:if="{{myRank}}">
+    <view class="mr-label">我的排名{{isPointsBoard ? '' : ' · ' + boardName}}</view>
+    <view class="mr-num">第 {{myRank.rank}} <text class="mr-unit">名</text></view>
+    <view wx:if="{{myRank.tierText}}" style="margin-top:8rpx;">
+      <text class="badge gold">{{myRank.tierText}}</text>
+    </view>
+    <view class="stats grid" style="margin-top:20rpx;">
+      <view class="stat-box"><view class="num">{{myRank.points}}<text class="stat-unit">{{boardUnit}}</text></view><view class="label">{{boardName}}</view><view class="lb-sea">{{seasonLabel}}</view></view>
+      <view class="stat-box"><view class="num">{{isMasterBoard ? (myRank.participations||0) : (myRank.lifetime.participations||0)}}</view><view class="label">{{isMasterBoard ? '赛季参赛' : '总参赛'}}</view></view>
+      <view class="stat-box"><view class="num">{{isMasterBoard ? (myRank.cashes||0) : (myRank.lifetime.cashes||0)}}</view><view class="label">{{isMasterBoard ? '赛季进圈' : '总进圈'}}</view></view>
+      <view class="stat-box"><view class="num">{{isMasterBoard ? (myRank.wins||0) : (myRank.lifetime.wins||0)}}</view><view class="label">{{isMasterBoard ? '赛季冠军' : '总冠军'}}</view></view>
+    </view>
+    <view class="tiny muted" style="margin-top:12rpx;" wx:if="{{isMasterBoard}}">
+      仅统计<text class="bold">大师赛</text>场次 · 总参赛 {{myRank.lifetime.participations||0}} · 总进圈 {{myRank.lifetime.cashes||0}} · 总冠军 {{myRank.lifetime.wins||0}} · 总积分 {{myRank.lifetime.boardPoints||0}}
+    </view>
+    <view class="tiny muted" style="margin-top:12rpx;" wx:else>
+      参赛 / 进圈 / 冠军为<text class="bold">全部累计</text>
+    </view>
+  </view>
+
+  <!-- 筛选栏：榜单（下拉） / 年份 / 赛季 —— 一行三选 -->
+  <view class="rk-filter">
+    <picker wx:if="{{boards.length > 1}}" class="rk-item" mode="selector" range="{{boardLabels}}" value="{{boardIndex}}" bindchange="onBoardPick">
+      <view class="rk-field"><text class="rk-k">榜单</text><text class="rk-v">{{boardLabels[boardIndex]}} ▾</text></view>
+    </picker>
+    <picker class="rk-item" mode="selector" range="{{yearLabels}}" value="{{yearIndex}}" bindchange="onYearChange">
+      <view class="rk-field"><text class="rk-k">年份</text><text class="rk-v">{{yearLabel}} ▾</text></view>
+    </picker>
+    <picker class="rk-item" mode="selector" range="{{seasonLabels}}" value="{{seasonIndex}}" bindchange="onSeasonChange">
+      <view class="rk-field"><text class="rk-k">赛季</text><text class="rk-v">{{seasonLabel}} ▾</text></view>
+    </picker>
+  </view>
+
+  <view class="rank-hero">
+    <view class="rh-ico">{{boardIcon}}</view>
+    <view class="rh-main">
+      <view class="rh-name">{{boardName}}排行榜</view>
+      <view class="rh-sub">{{seasonLabel}} · 共 <text class="bold">{{rankings.length}}</text> 人 · 单位「{{boardUnit}}」<text wx:if="{{isMasterBoard}}"> · 仅统计大师赛场次</text></view>
+    </view>
+    <text class="rh-link" bindtap="openTier">段位说明</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading"><view class="dot"></view><view class="dot"></view><view class="dot"></view></view>
+  <view wx:elif="{{rankings.length===0}}" class="empty"><view class="icon">🏆</view><view>暂无排名数据</view><view class="tip">比赛结束后，{{boardName}}将自动统计</view></view>
+
+  <block wx:else>
+    <!-- 前三名：领奖台（2-1-3 视觉排列由 CSS order 控制，冠军金色流光） -->
+    <view class="podium" hidden="{{!podium.length}}">
+      <view class="podium-card p{{i+1}} tap" wx:for="{{podium}}" wx:for-item="p" wx:for-index="i" wx:key="id"
+            bindtap="openPlayer" data-id="{{p.id}}">
+        <view class="pd-crown">{{i===0 ? '👑' : '✦'}}</view>
+        <view class="pd-avatar">
+          <avatar name="{{p.nickname}}" src="{{p.avatar}}" size="{{i===0 ? 'lg' : 'md'}}" />
+          <text class="pd-medal">{{p.medal}}</text>
+        </view>
+        <view class="pd-name">{{p.nickname}}</view>
+        <view class="pd-tier" wx:if="{{p.tierText}}"><text class="badge gold">{{p.tierText}}</text></view>
+        <view class="pd-score">{{p.points}}<text class="pd-unit">{{p.boardUnit}}</text></view>
+        <view class="pd-stats">{{p.participations}} 场 · {{p.cashes}} 进圈 · {{p.wins}} 冠</view>
+      </view>
+    </view>
+
+    <!-- 第 4 名起：紧凑列表（含新注册 / 0 分用户，自动展开到自己） -->
+    <view class="rank-list" hidden="{{!rest.length}}">
+      <view class="rank-row tap {{item.id===meId?'me':''}}"
+            wx:for="{{rest}}" wx:key="id" bindtap="openPlayer" data-id="{{item.id}}">
+        <view class="rank-no">{{item.rank}}</view>
+        <avatar name="{{item.nickname}}" src="{{item.avatar}}" size="sm" />
+        <view class="grow">
+          <view class="row wrap" style="gap:8rpx;">
+            <text class="bold ellipsis">{{item.nickname}}</text>
+            <text class="badge registered" wx:if="{{item.id===meId}}">我</text>
+            <text class="badge gold rank-tier" wx:if="{{item.tierText}}">{{item.tierText}}</text>
+          </view>
+          <view class="tiny muted" style="margin-top:4rpx;"><text wx:if="{{isMasterBoard}}">大师赛 · </text>{{item.participations}} 参赛 · {{item.cashes}} 进圈 · {{item.wins}} 冠军<text wx:if="{{item.participations}}"> · 胜率 {{item.winRate}}%</text></view>
+        </view>
+        <view class="pts">{{item.points}}<text class="pts-unit">{{item.boardUnit}}</text></view>
+      </view>
+    </view>
+
+    <!-- 人数多时：客户端分页，避免一次渲染上千行 -->
+    <view class="rank-more" hidden="{{!hasMore}}">
+      <button class="btn ghost" bindtap="loadMore">加载更多（还有 {{moreCount}} 人）</button>
+    </view>
+  </block>
+
+  <!-- 选手战绩详情弹窗（与比赛卡片一致） -->
+  <view class="mask" wx:if="{{showPlayer}}" bindtap="closePlayer">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-head">
+        <text class="sheet-title">选手战绩</text>
+        <text class="sheet-close" bindtap="closePlayer">✕</text>
+      </view>
+      <view wx:if="{{playerDetail}}" class="pp-card">
+        <view class="pp-head">
+          <avatar name="{{playerDetail.nickname}}" src="{{playerDetail.avatar}}" size="md" />
+          <view class="grow" style="min-width:0;">
+            <view class="pp-name">{{playerDetail.nickname}}<text wx:if="{{playerDetail.isMe}}" class="badge registered">我</text></view>
+            <view class="pp-no">#{{playerDetail.memberNo}}</view>
+            <view wx:if="{{playerDetail.tierText}}" style="margin-top:6rpx;"><text class="badge gold">{{playerDetail.tierText}}</text></view>
+          </view>
+          <view class="pp-rank">{{playerDetail.medal || playerDetail.rank}}<view class="pp-rank-label">当前排名</view></view>
+        </view>
+        <view class="stats grid" style="margin-top:20rpx;">
+          <view class="stat-box"><view class="num">{{playerDetail.points}}</view><view class="label">积分</view></view>
+          <view class="stat-box"><view class="num">{{playerDetail.participations}}</view><view class="label">参赛</view></view>
+          <view class="stat-box"><view class="num">{{playerDetail.cashes}}</view><view class="label">进圈</view></view>
+          <view class="stat-box"><view class="num">{{playerDetail.wins}}</view><view class="label">冠军</view></view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 段位说明 -->
+<view class="mask" wx:if="{{showTier}}" bindtap="closeTier">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head"><text class="sheet-title">{{tierTitle || '段位说明'}}</text><text class="sheet-close" bindtap="closeTier">✕</text></view>
+    <view class="guide-intro" wx:if="{{tierIntro}}">{{tierIntro}}</view>
+    <view class="guide-sec-title" wx:if="{{tiers.length}}">段位 · 门槛</view>
+    <view class="tier-row" wx:for="{{tiers}}" wx:key="name">
+      <text class="tier-icon">{{item.icon}}</text>
+      <view class="grow">
+        <view class="bold">{{item.name}} <text class="tiny muted">{{item.range ? item.range : item.min + ' 分'}}</text></view>
+        <view class="tiny muted" wx:if="{{item.desc}}">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+
+</view>
+
+<!-- 公告弹层（共用）：进入自动弹 / 「📢 公告」按钮同一套 -->
+<include src="/pages/notice/notice-popup.wxml" />

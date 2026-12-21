@@ -1,0 +1,4 @@
+<view class="avatar av-{{size}}">
+  <image wx:if="{{isImage}}" src="{{src}}" mode="aspectFill" class="av-img" binderror="onErr" />
+  <text wx:else class="av-txt">{{emoji || initial}}</text>
+</view>

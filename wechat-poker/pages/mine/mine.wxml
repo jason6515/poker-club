@@ -1,0 +1,508 @@
+<view class="page page--tab" wx:if="{{user}}">
+
+  <!-- 资料总卡（对齐 web mine-card） -->
+  <view class="card card--glow mine-card">
+    <!-- 头像 / 昵称各自独立可点 → 直达「编辑资料」；注册日期与昵称账号左对齐；公告/设置按钮内联右上（与 web 一致） -->
+    <view class="mine-head">
+      <view class="mine-profile">
+        <view class="mine-avatar" bindtap="openProfile"><avatar name="{{user.nickname}}" src="{{user.avatar}}" size="md" /></view>
+        <view class="grow head-info">
+          <view class="hi-line"><text class="hi-name" bindtap="openProfile">{{user.nickname}}</text><text class="hi-no">#{{user.memberNoFormatted}}</text></view>
+          <view class="hi-line hi-row-acct">
+            <text class="hi-acct">@{{user.username}}</text>
+            <text wx:if="{{user.usernameChanged}}" class="tiny muted">已改</text>
+            <text wx:if="{{tierText}}" class="badge gold">{{tierText}}</text>
+          </view>
+          <view class="hi-line hi-row-date">📅 {{regDateText}} 注册</view>
+        </view>
+      </view>
+      <view class="mine-head-actions">
+        <view class="btn mini auto" bindtap="openNotice"><text class="mha-txt">📢 公告</text><text class="mha-ico">📢</text></view>
+        <view class="btn mini auto" bindtap="openSettings"><text class="mha-txt">⚙ 设置</text><text class="mha-ico">⚙</text></view>
+      </view>
+    </view>
+
+    <!-- 通用资产三宫格（月票 / 冠军卡 / 邀请函：全平台通用，不绑门店） -->
+    <view class="stats grid assets" style="margin-top:26rpx;">
+      <view class="stat-box"><view class="num">{{user.monthlyTickets||0}}</view><view class="label">月票</view></view>
+      <view class="stat-box"><view class="num champ-num">{{user.championCards||0}}</view><view class="label">冠军卡</view></view>
+      <view class="stat-box"><view class="num">{{inviteUnused||0}}</view><view class="label">邀请函</view></view>
+    </view>
+    <view class="tiny muted" style="margin-top:10rpx;">全平台通用 · 任意门店可核销</view>
+    <!-- 门店资产（分店独立）：默认只展示「当前门店」一行（门店再多也不撑页面），点右侧「切换门店」展开全部 -->
+    <view class="section-title" style="margin-top:20rpx;">🏬 门店资产（分店独立）</view>
+    <block wx:if="{{currentStore}}">
+      <view class="list-item store-row">
+        <view class="store-row-main">
+          <view class="store-row-name">
+            <text class="store-ico">🏬</text>
+            <text class="store-nm">{{currentStore.displayName}}</text>
+            <text wx:if="{{currentStore.isMain}}" class="store-badge">主店</text>
+          </view>
+          <view class="store-row-sub">余额 <text class="store-bal">¥{{currentStore.balance}}</text> · 门票 <text class="store-tk">{{currentStore.ticket}}</text> 张</view>
+        </view>
+        <button wx:if="{{multiStore}}" class="btn ghost small store-switch-btn" catchtap="openStorePicker">切换门店（{{storeAssets.length}}）</button>
+      </view>
+      <view class="tiny muted" style="margin-top:8rpx;">{{multiStore ? '余额与门票按门店独立 · 点「切换门店」查看其他门店' : '余额与门票按门店独立'}}</view>
+    </block>
+    <view wx:else class="list-item tiny muted" style="text-align:center;">暂无门店</view>
+
+    <!-- 自定义积分（大师积分等）：后台每新增一个积分类型（独立榜单）就多一张卡，含本赛季 / 累计 -->
+    <block wx:if="{{scoreTiles.length}}">
+      <view class="section-title" style="margin-top:20rpx;">🏅 独立榜单</view>
+      <view class="score-cards">
+        <view class="score-card" wx:for="{{scoreTiles}}" wx:key="id">
+          <view class="sc-head"><text class="sc-ico">{{item.icon}}</text><text class="sc-nm">{{item.name}}</text></view>
+          <view class="sc-num">{{item.lifetime}}<text class="sc-unit">分</text></view>
+          <view class="sc-sea">{{seasonLabel}} {{item.season}}</view>
+        </view>
+      </view>
+      <view class="tiny muted" style="margin-top:8rpx;">由赛事名次奖励发放 · 不影响段位</view>
+    </block>
+    <!-- 战绩：上排「总计」（全部累计），下排「本赛季」（按赛季评级） -->
+    <view class="stats grid" style="margin-top:16rpx;">
+      <view class="stat-box"><view class="num">{{stats.lifetime.participations||0}}</view><view class="label">总参赛</view></view>
+      <view class="stat-box"><view class="num">{{stats.lifetime.cashes||0}}</view><view class="label">总进圈</view></view>
+      <view class="stat-box"><view class="num">{{stats.lifetime.wins||0}}</view><view class="label">总冠军</view></view>
+      <view class="stat-box"><view class="num">{{stats.lifetime.points||0}}</view><view class="label">总积分</view></view>
+    </view>
+    <view class="stats grid" style="margin-top:12rpx;" wx:if="{{hasSeason}}">
+      <view class="stat-box"><view class="num">{{stats.season.participations||0}}</view><view class="label">本赛季参赛</view></view>
+      <view class="stat-box"><view class="num">{{stats.season.cashes||0}}</view><view class="label">本赛季进圈</view></view>
+      <view class="stat-box"><view class="num">{{stats.season.wins||0}}</view><view class="label">本赛季冠军</view></view>
+      <view class="stat-box"><view class="num">{{stats.season.points||0}}</view><view class="label">本赛季积分</view></view>
+    </view>
+    <view class="tiny muted" style="margin-top:10rpx;" wx:if="{{hasSeason}}">
+      上排为总计（全部累计） · 下排为本赛季（{{user.seasonName}}）
+    </view>
+    <view class="tiny muted" style="margin-top:10rpx;" wx:else>
+      上排为总计（全部累计）；尚未配置赛季，段位按累计积分评级
+    </view>
+
+    <!-- 段位进度（段位按赛季评级） -->
+    <view class="tier-progress" wx:if="{{user.tier}}">
+      <view class="tp-label">
+        <text wx:if="{{user.seasonName}}" class="tiny muted">本赛季（{{user.seasonName}}）{{stats.seasonPoints}} 分 · </text>
+        <block wx:if="{{user.tier.nextTierName}}">距「{{user.tier.nextTierName}}」还差 <text class="bold">{{user.tier.nextTierMin - user.tier.points}}</text> 分</block>
+        <block wx:else>已是最高段位</block>
+      </view>
+      <view class="tp-bar"><view style="width:{{user.tier.progressToNext}}"></view></view>
+    </view>
+
+    <!-- 主操作按钮（堆叠，对齐 web） -->
+    <button wx:if="{{rechargeOn}}" class="btn primary block lg" style="margin-top:36rpx;" bindtap="openRecharge">💰 余额充值（微信 / 支付宝）</button>
+    <button class="btn primary block lg" style="margin-top:36rpx;" bindtap="openExchange">🎰 余额兑换门票</button>
+    <button class="btn block" style="margin-top:16rpx;" bindtap="gotoHistory">📊 我的历史成绩</button>
+  </view>
+
+  <!-- 邀请函（可折叠，与「我的流水」同一交互）：邀请函多时不再长期占满一屏 -->
+  <view class="section-title" wx:if="{{inviteTotal}}" bindtap="toggleInv">📩 我的邀请函<text class="sub">（未使用 {{inviteUnused}}/{{inviteTotal}}）</text> <text class="sub">{{invCollapsed?'▸ 展开':'▾ 收起'}}</text></view>
+  <view class="section-title" wx:else>📩 我的邀请函</view>
+  <view wx:if="{{inviteTotal===0}}" class="list-item plain">
+    <view class="tiny muted" style="text-align:center;">暂无邀请函。邀请赛（📩）报名需先持有邀请函，邀请函需由俱乐部管理员手动向您发放；收到后在报名邀请赛时自动核销。</view>
+  </view>
+  <block wx:else>
+    <block wx:if="{{!invCollapsed}}">
+      <view class="list-item" wx:for="{{invitations}}" wx:key="code">
+        <view class="row gap">
+          <view class="grow">
+            <view class="row" style="gap:12rpx;">
+              <text class="bold" style="font-size:27rpx;">{{item.tname}}</text>
+              <text class="tag used" wx:if="{{item.used}}">已使用</text>
+              <text class="tag unused" wx:else>未使用</text>
+            </view>
+            <view class="tiny muted" style="margin-top:6rpx;">邀请码 <text class="code-chip">{{item.code}}</text><text wx:if="{{item.note}}"> · {{item.note}}</text></view>
+          </view>
+          <button class="btn mini auto" wx:if="{{!item.used}}" bindtap="copyInvite" data-code="{{item.code}}">复制</button>
+        </view>
+      </view>
+      <view class="tiny muted" style="padding:0 8rpx 8rpx;">邀请函报名邀请赛成功后自动作废；开赛前退赛将自动返还邀请函。</view>
+    </block>
+  </block>
+
+  <!-- 我的比赛 -->
+  <view class="section-title">🏆 我的比赛</view>
+  <view wx:if="{{matches.length===0}}" class="list-item plain">
+    <view class="tiny muted" style="text-align:center;">还没有报名任何比赛，去「赛事」页看看吧</view>
+  </view>
+  <view class="list-item" wx:for="{{matches}}" wx:key="id" bindtap="gotoDetail" data-id="{{item.id}}">
+    <view class="list-head">
+      <text class="list-title ellipsis grow">{{item.name}}</text>
+      <text class="badge {{item.status}}">{{item.statusLabel}}</text>
+    </view>
+    <view class="tiny muted" style="margin-top:8rpx;">
+      <text wx:if="{{item.seatText}}">{{item.seatText}} · </text>{{item.myStatus}}<text wx:if="{{item.startText}}"> {{item.startText}}</text>{{item.rebuyText}}{{item.addonText}}
+    </view>
+  </view>
+
+  <!-- 我的流水（默认折叠，对齐 web） -->
+  <view class="section-title" bindtap="toggleTx">💳 我的流水 <text class="sub">{{txCollapsed?'▸ 展开':'▾ 收起'}}</text></view>
+  <block wx:if="{{!txCollapsed}}">
+    <view wx:if="{{txs.length===0}}" class="list-item plain"><view class="tiny muted" style="text-align:center;">暂无流水记录</view></view>
+    <view class="list-item" wx:for="{{txs}}" wx:key="id">
+      <view class="list-head">
+        <text class="list-title">{{item.label}}</text>
+        <text class="{{item.positive?'green':'red'}} bold">
+          {{item.amountText}}<text wx:if="{{item.amountText && (item.ticketText||item.pointsText)}}"> · </text>{{item.ticketText}}{{item.pointsText}}
+        </text>
+      </view>
+      <!-- 流水说明与时间分两行：时间固定换行展示，避免长描述把时间挤断行 -->
+      <view class="tiny muted" style="margin-top:6rpx;" wx:if="{{item.desc}}">{{item.desc}}</view>
+      <view class="tiny muted" style="margin-top:{{item.desc?'2rpx':'6rpx'}};">{{item.time}}</view>
+    </view>
+  </block>
+
+  <!-- 页脚：退出登录已收进右上角「⚙ 设置」，这里只留版本号 -->
+  <view class="mine-foot">
+    <view class="mine-ver tiny muted">版本 {{build}}</view>
+  </view>
+</view>
+
+
+<!-- 余额充值（模拟支付流程；对接微信/支付宝后自动切换真实收银台） -->
+<!-- 门店切换弹层：门店再多也不撑页面（默认只展示当前门店，需要时再展开全部门店） -->
+<view class="mask" wx:if="{{showStorePicker}}" bindtap="closeStorePicker">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head"><text class="sheet-title">切换门店</text><text class="sheet-close" bindtap="closeStorePicker">✕</text></view>
+    <view class="tiny muted" style="margin-bottom:16rpx;">余额与门票按门店独立 · 通用票全平台可用</view>
+    <scroll-view scroll-y style="max-height:56vh;">
+      <view class="list-item tap store-row {{item.storeId===currentStoreId?'cur':''}}" wx:for="{{storeAssets}}" wx:key="storeId"
+            data-id="{{item.storeId}}" bindtap="pickStore">
+        <view class="store-row-main">
+          <view class="store-row-name">
+            <text class="store-ico">🏬</text>
+            <text class="store-nm">{{item.displayName}}</text>
+            <text wx:if="{{item.isMain}}" class="store-badge">主店</text>
+            <text wx:if="{{item.storeId===currentStoreId}}" class="store-badge cur">当前</text>
+          </view>
+          <view class="store-row-sub">余额 <text class="store-bal">¥{{item.balance}}</text> · 门票 <text class="store-tk">{{item.ticket}}</text> 张</view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>
+
+<view class="mask" wx:if="{{showRecharge}}" bindtap="closeRecharge">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head"><text class="sheet-title">余额充值</text><text class="sheet-close" bindtap="closeRecharge">✕</text></view>
+    <view class="field" wx:if="{{stores.length>1}}">
+      <view class="field-label">充值到门店</view>
+      <picker mode="selector" range="{{stores}}" range-key="name" value="{{rechargeStoreIndex}}" bindchange="onRechargeStoreChange">
+        <view class="input">{{stores[rechargeStoreIndex].name}}</view>
+      </picker>
+      <view class="tiny muted" style="margin-top:8rpx;">余额与门票按门店独立 · 通用票全平台可用</view>
+    </view>
+    <view class="field"><view class="field-label">充值金额（¥）</view>
+      <input class="input" type="digit" value="{{rechargeAmount}}" data-f="rechargeAmount" bindinput="onRechargeInput" placeholder="例如 100" /></view>
+    <view class="field"><view class="field-label">支付方式</view>
+      <view class="row gap" style="gap:24rpx;">
+        <label style="display:flex;align-items:center;gap:8rpx;" bindtap="setRechargeChannel" data-ch="wechat"><radio value="wechat" checked="{{rechargeChannel==='wechat'}}" color="#f0c040" />💚 微信支付</label>
+        <label style="display:flex;align-items:center;gap:8rpx;" bindtap="setRechargeChannel" data-ch="alipay"><radio value="alipay" checked="{{rechargeChannel==='alipay'}}" color="#f0c040" />🔵 支付宝</label>
+      </view>
+      <view class="tiny muted" style="margin-top:8rpx;">当前为模拟支付流程（下单 → 模拟支付成功 → 到账）；对接微信/支付宝接口后自动变为真实收银台。</view>
+    </view>
+    <view class="sheet-actions"><button class="btn primary block" loading="{{rechargeSaving}}" bindtap="submitRecharge">创建充值订单</button></view>
+    <view wx:if="{{rechargeOrders.length}}" style="margin-top:14rpx;">
+      <view class="tiny muted" style="margin-bottom:6rpx;">最近充值订单</view>
+      <view wx:for="{{rechargeOrders}}" wx:key="id" style="display:flex;align-items:center;gap:12rpx;flex-wrap:wrap;padding:10rpx 0;border-bottom:1rpx dashed rgba(255,255,255,0.12);">
+        <text class="tiny">{{item.id}}</text>
+        <text class="gold bold">¥{{item.amount}}</text>
+        <text class="tiny muted">{{item.channel==='wechat'?'微信':'支付宝'}}</text>
+        <block wx:if="{{item.status==='pending'}}">
+          <button class="btn mini auto" bindtap="mockPayRecharge" data-id="{{item.id}}">模拟支付成功</button>
+          <button class="btn mini auto" bindtap="cancelRecharge" data-id="{{item.id}}">取消</button>
+        </block>
+        <text wx:else class="tiny muted">{{item.status==='paid'?'已到账':'已取消'}}</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 兑换门票 -->
+<view class="mask" wx:if="{{showExchange}}" bindtap="closeExchange">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head"><text class="sheet-title">余额兑换门票</text><text class="sheet-close" bindtap="closeExchange">✕</text></view>
+    <view class="field" wx:if="{{storeAssets.length>1}}">
+      <view class="field-label">选择门店（扣该门店余额，得该门店门票）</view>
+      <picker mode="selector" range="{{storeAssets}}" range-key="storeName" value="{{exchangeStoreIndex}}" bindchange="onExchangeStoreChange">
+        <view class="input">{{storeAssets[exchangeStoreIndex].storeName}}（余额 ¥{{storeAssets[exchangeStoreIndex].balance}}）</view>
+      </picker>
+      <view class="tiny muted" style="margin-top:8rpx;">余额与门票按门店独立</view>
+    </view>
+    <view class="tiny muted" style="margin-bottom:16rpx;">当前门店余额 ¥{{exchangeBalance}} · ¥{{ticketPrice}}/张</view>
+    <view class="field"><view class="field-label">兑换数量</view>
+      <input class="input" type="number" value="{{exchangeCount}}" bindinput="onCount" /></view>
+    <view class="tiny muted" style="margin-bottom:20rpx;">需支付 <text class="gold bold">¥{{exchangeCount*ticketPrice}}</text></view>
+    <view class="sheet-actions"><button class="btn primary block" bindtap="doExchange">确认兑换</button></view>
+  </view>
+</view>
+
+<!-- 段位说明 -->
+<view class="mask" wx:if="{{showTier}}" bindtap="closeTier">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head"><text class="sheet-title">{{tierTitle || '榜单说明'}}</text><text class="sheet-close" bindtap="closeTier">✕</text></view>
+    <view class="guide-intro" wx:if="{{tierIntro}}">{{tierIntro}}</view>
+    <view class="guide-sec-title" wx:if="{{tiers.length}}">{{tierTiersAreRanking ? '积分段位表（本榜评级依据）' : '积分段位表（对照）'}}</view>
+    <view class="tier-row" wx:for="{{tiers}}" wx:key="name">
+      <text class="tier-icon">{{item.icon}}</text>
+      <view class="grow">
+        <view class="bold">{{item.name}} <text class="tiny muted">{{item.range ? item.range : item.min + ' 分'}}</text></view>
+        <view class="tiny muted" wx:if="{{item.desc}}">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 邮箱通知 -->
+<view class="mask" wx:if="{{showNotify}}" bindtap="closeNotify">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head"><text class="sheet-title">邮箱通知设置</text><text class="sheet-close" bindtap="closeNotify">✕</text></view>
+    <view class="op-row">
+      <text>余额消费通知</text>
+      <switch checked="{{notifyForm.balanceConsume}}" color="#f0c040" bindchange="onNotifySwitch" />
+    </view>
+    <view class="op-row">
+      <text>订阅战绩报告</text>
+      <picker range="{{['不订阅','每周','每月']}}" value="{{subFreqIndex}}" bindchange="onFreqChange">
+        <view class="picker-val">{{['不订阅','每周','每月'][subFreqIndex]}} ›</view>
+      </picker>
+    </view>
+    <view class="sheet-actions"><button class="btn primary block" bindtap="saveNotify">保存</button></view>
+  </view>
+</view>
+
+<!-- 改密 -->
+<view class="mask" wx:if="{{showPwd}}" bindtap="closePwd">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head"><text class="sheet-title">修改登录密码</text><text class="sheet-close" bindtap="closePwd">✕</text></view>
+    <view class="field"><view class="field-label">当前密码</view>
+      <input class="input" password value="{{oldPassword}}" data-f="oldPassword" bindinput="onPwdInput" /></view>
+    <view class="field"><view class="field-label">新密码（≥6 位）</view>
+      <input class="input" password value="{{newPassword}}" data-f="newPassword" bindinput="onPwdInput" /></view>
+    <view class="sheet-actions"><button class="btn primary block" bindtap="doChangePwd">确认修改</button></view>
+  </view>
+</view>
+
+<!-- 账户设置：邮箱 / 手机号 / 邮箱通知 / 修改密码 / 编辑资料 / 退出登录 的统一入口 -->
+<view class="mask" wx:if="{{showSettings}}" bindtap="closeSettings">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head"><text class="sheet-title">账户设置</text><text class="sheet-close" bindtap="closeSettings">✕</text></view>
+    <view class="set-list">
+      <view class="set-row" data-go="profile" bindtap="settingsGo">
+        <text class="set-ico">✎</text>
+        <view class="set-main">
+          <view class="set-name">编辑资料</view>
+          <view class="set-sub">昵称 · 头像（保存后立即生效）</view>
+        </view>
+        <text class="set-arrow">›</text>
+      </view>
+      <view class="set-row" data-go="email" bindtap="settingsGo">
+        <text class="set-ico">📧</text>
+        <view class="set-main">
+          <view class="set-name">邮箱</view>
+          <view class="set-sub">{{user.email ? user.email : '用于验证码登录、找回密码与邮件通知'}}</view>
+        </view>
+        <text class="set-state {{user.email ? (user.emailVerified ? 'ok' : 'warn') : 'off'}}">{{user.email ? (user.emailVerified ? '已验证' : '未验证') : '未绑定'}}</text>
+        <text class="set-arrow">›</text>
+      </view>
+      <view class="set-row" data-go="phone" bindtap="settingsGo">
+        <text class="set-ico">📱</text>
+        <view class="set-main">
+          <view class="set-name">手机号</view>
+          <view class="set-sub">{{user.phone ? user.phone : '用于手机验证码登录与重要短信通知'}}</view>
+        </view>
+        <text class="set-state {{user.phone ? (user.phoneVerified ? 'ok' : 'warn') : 'off'}}">{{user.phone ? (user.phoneVerified ? '已验证' : '未验证') : '未绑定'}}</text>
+        <text class="set-arrow">›</text>
+      </view>
+      <view class="set-row" data-go="notify" bindtap="settingsGo">
+        <text class="set-ico">🔔</text>
+        <view class="set-main">
+          <view class="set-name">邮箱通知设置</view>
+          <view class="set-sub">余额消费提醒 · 订阅周报 / 月报摘要</view>
+        </view>
+        <text class="set-state {{notifyOn ? 'ok' : 'off'}}">{{notifyOn ? '已开启' : '未开启'}}</text>
+        <text class="set-arrow">›</text>
+      </view>
+      <view class="set-row" data-go="pwd" bindtap="settingsGo">
+        <text class="set-ico">🔑</text>
+        <view class="set-main">
+          <view class="set-name">修改密码</view>
+          <view class="set-sub">建议定期更换，保障账号安全</view>
+        </view>
+        <text class="set-arrow">›</text>
+      </view>
+      <!-- 退出登录：收在设置最底部（危险操作，红色标识），页脚不再重复放 -->
+      <view class="set-row danger" data-go="logout" bindtap="settingsGo">
+        <text class="set-ico">⎋</text>
+        <view class="set-main">
+          <view class="set-name">退出登录</view>
+          <view class="set-sub">退出后需重新登录才能查看资产与报名</view>
+        </view>
+        <text class="set-arrow">›</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 编辑资料 -->
+<view class="mask" wx:if="{{showProfile}}" bindtap="closeProfile">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head"><text class="sheet-title">编辑个人资料</text><text class="sheet-close" bindtap="closeProfile">✕</text></view>
+    <view class="avatar-edit" bindtap="chooseAvatar">
+      <avatar name="{{user.nickname}}" src="{{profileForm.avatar || user.avatar}}" size="lg" />
+      <text class="tiny gold">📷 点击更换头像</text>
+    </view>
+    <view class="field"><view class="field-label">账号名（用于登录，仅可修改一次）</view>
+      <view class="row gap" style="align-items:center;">
+        <text class="acct" style="font-size:28rpx;">@{{user.username}}</text>
+        <block wx:if="{{user.usernameChanged}}">
+          <text class="tiny muted">已修改（不可再改）</text>
+        </block>
+        <block wx:else>
+          <button class="btn mini auto" bindtap="openRename">修改（仅一次）</button>
+          <text class="tiny muted">点击后单独弹出修改窗</text>
+        </block>
+      </view>
+    </view>
+    <view class="field"><view class="field-label">昵称（≤20 字）</view>
+      <input class="input" value="{{profileForm.nickname}}" data-f="nickname" bindinput="onProfileInput" maxlength="20" /></view>
+    <view class="tiny muted" style="margin:8rpx 0 4rpx;">头像支持相册 / 拍摄，自动压缩上传（≤200KB）；保存后同步到大屏与所有端</view>
+    <view class="sheet-actions"><button class="btn primary block" loading="{{profileSaving}}" bindtap="saveProfile">保存</button></view>
+  </view>
+</view>
+
+<!-- 绑定 / 更换手机号（已绑定时为两步验证；身份验证可用当前手机号或已绑定邮箱） -->
+<view class="mask" wx:if="{{showPhone}}" bindtap="closePhone">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head">
+      <text class="sheet-title">{{!user.phone ? '绑定手机号' : (phoneStep===1 ? '更换手机号 1/2 · 身份验证' : '更换手机号 2/2 · 新手机号')}}</text>
+      <text class="sheet-close" bindtap="closePhone">✕</text>
+    </view>
+
+    <!-- 未绑定：直接绑定 -->
+    <block wx:if="{{!user.phone}}">
+      <view class="email-tip">用于手机验证码登录、找回密码与重要短信通知。</view>
+      <view class="field"><view class="field-label">手机号</view>
+        <input class="input" type="number" maxlength="11" value="{{phoneInput}}" data-f="phoneInput" bindinput="onPhoneInput" placeholder="11 位手机号" /></view>
+      <view class="field"><view class="field-label">手机验证码</view>
+        <view class="row gap">
+          <input class="input grow" value="{{phoneCode}}" data-f="phoneCode" bindinput="onPhoneInput" placeholder="手机收到的验证码" />
+          <button class="btn small auto" bindtap="sendBindPhoneCode" disabled="{{phoneCooldown>0}}">{{phoneCooldown>0?phoneCooldown+'s':'获取验证码'}}</button>
+        </view>
+      </view>
+      <view class="sheet-actions"><button class="btn primary block" bindtap="doBindPhone">确认绑定</button></view>
+    </block>
+
+    <!-- 已绑定 · 第一步：验证身份 -->
+    <block wx:elif="{{phoneStep===1}}">
+      <view class="email-tip">为保护账号安全，更换手机号需先验证身份，通过后再填写新手机号。</view>
+      <view class="email-cur">当前手机号：<text class="cur-email">{{user.phone}}</text></view>
+      <view class="field"><view class="field-label">验证方式</view>
+        <view class="row gap">
+          <text class="chip {{phoneVia==='phone'?'on':''}}" data-via="phone" bindtap="setPhoneVia">当前手机号</text>
+          <text wx:if="{{user.email}}" class="chip {{phoneVia==='email'?'on':''}}" data-via="email" bindtap="setPhoneVia">已绑定邮箱</text>
+        </view>
+      </view>
+      <view class="field"><view class="field-label">验证码</view>
+        <view class="row gap">
+          <input class="input grow" value="{{phoneCode}}" data-f="phoneCode" bindinput="onPhoneInput" placeholder="{{phoneVia==='email' ? '邮箱收到的验证码' : '当前手机号收到的验证码'}}" />
+          <button class="btn small auto" bindtap="sendPhoneIdentityCode" disabled="{{phoneCooldown>0}}">{{phoneCooldown>0?phoneCooldown+'s':'获取验证码'}}</button>
+        </view>
+      </view>
+      <view class="sheet-actions"><button class="btn primary block" bindtap="verifyPhoneIdentity">验证身份，下一步</button></view>
+    </block>
+
+    <!-- 已绑定 · 第二步：填写并验证新手机号 -->
+    <block wx:else>
+      <view class="email-tip">身份已验证 ✓ 请填写新手机号并验证其归属，两步都通过才会替换。</view>
+      <view class="field"><view class="field-label">新手机号</view>
+        <input class="input" type="number" maxlength="11" value="{{phoneNewInput}}" data-f="phoneNewInput" bindinput="onPhoneInput" placeholder="新的 11 位手机号" /></view>
+      <view class="field"><view class="field-label">新手机号验证码</view>
+        <view class="row gap">
+          <input class="input grow" value="{{phoneNewCode}}" data-f="phoneNewCode" bindinput="onPhoneInput" placeholder="新手机号收到的验证码" />
+          <button class="btn small auto" bindtap="sendNewPhoneCode" disabled="{{phoneCooldown2>0}}">{{phoneCooldown2>0?phoneCooldown2+'s':'获取验证码'}}</button>
+        </view>
+      </view>
+      <view class="email-tip">更换成功后，原手机号会收到变更提醒短信（若已绑定邮箱，也会收到提醒邮件）。</view>
+      <view class="sheet-actions">
+        <button class="btn primary block" bindtap="doChangePhone">确认更换</button>
+        <button class="btn danger block" style="margin-top:14rpx;" bindtap="doUnbindPhone">解绑当前手机号</button>
+      </view>
+    </block>
+  </view>
+</view>
+
+<!-- 账号名修改（仅一次） -->
+<view class="mask" wx:if="{{showRename}}" bindtap="closeRename">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head"><text class="sheet-title">修改账号名（仅一次）</text><text class="sheet-close" bindtap="closeRename">✕</text></view>
+    <view class="email-tip">账号名用于登录，为 3-20 位字母/数字/符号（不含中文），全局唯一。<text class="warn-t">仅可修改一次</text>，请谨慎填写。</view>
+    <view class="field"><view class="field-label">当前账号名</view>
+      <input class="input" value="{{user.username}}" disabled /></view>
+    <view class="field"><view class="field-label">新账号名</view>
+      <input class="input" maxlength="20" value="{{renameInput}}" data-f="renameInput" bindinput="onRenameInput" placeholder="3-20 位字母/数字/符号" /></view>
+    <view class="sheet-actions"><button class="btn primary block" loading="{{renameSaving}}" bindtap="doRenameUsername">确认修改</button></view>
+  </view>
+</view>
+
+<!-- 绑定 / 更换邮箱（已绑定时为两步验证） -->
+<view class="mask" wx:if="{{showEmail}}" bindtap="closeEmail">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head">
+      <text class="sheet-title">{{!user.email ? '绑定邮箱' : (emailStep===1 ? '更换邮箱 1/2 · 身份验证' : '更换邮箱 2/2 · 新邮箱')}}</text>
+      <text class="sheet-close" bindtap="closeEmail">✕</text>
+    </view>
+
+    <!-- 未绑定邮箱：直接绑定 -->
+    <block wx:if="{{!user.email}}">
+      <view class="email-tip">用于邮箱验证码登录、找回密码、余额消费通知、订阅周/月报摘要。</view>
+      <view class="field"><view class="field-label">邮箱</view>
+        <input class="input" value="{{emailInput}}" data-f="emailInput" bindinput="onEmailInput" placeholder="example@qq.com" /></view>
+      <view class="field"><view class="field-label">验证码</view>
+        <view class="row gap">
+          <input class="input grow" value="{{emailCode}}" data-f="emailCode" bindinput="onEmailInput" />
+          <button class="btn small auto" bindtap="sendBindCode" disabled="{{emailCooldown>0}}">{{emailCooldown>0?emailCooldown+'s':'获取验证码'}}</button>
+        </view>
+      </view>
+      <view class="sheet-actions"><button class="btn primary block" bindtap="doBindEmail">确认绑定</button></view>
+    </block>
+
+    <!-- 已绑定 · 第一步：验证身份（当前邮箱 或 已绑定手机号，二选一） -->
+    <block wx:elif="{{emailStep===1}}">
+      <view class="email-tip">为保护账号安全，更换邮箱需先验证身份（可用当前邮箱或已绑定手机号），通过后再填写新邮箱。</view>
+      <view class="email-cur">当前邮箱：<text class="cur-email">{{user.email}}</text></view>
+      <view class="field"><view class="field-label">验证方式</view>
+        <view class="row gap">
+          <text class="chip {{emailVia!=='phone'?'on':''}}" data-via="email" bindtap="setEmailVia">当前邮箱</text>
+          <text wx:if="{{user.phone}}" class="chip {{emailVia==='phone'?'on':''}}" data-via="phone" bindtap="setEmailVia">已绑定手机号</text>
+        </view>
+      </view>
+      <view class="field"><view class="field-label">身份验证码</view>
+        <view class="row gap">
+          <input class="input grow" value="{{emailCode}}" data-f="emailCode" bindinput="onEmailInput" placeholder="{{emailVia==='phone' ? '手机收到的验证码' : '当前邮箱收到的验证码'}}" />
+          <button class="btn small auto" bindtap="sendIdentityCode" disabled="{{emailCooldown>0}}">{{emailCooldown>0?emailCooldown+'s':'获取验证码'}}</button>
+        </view>
+      </view>
+      <view class="sheet-actions"><button class="btn primary block" bindtap="verifyIdentity">验证身份</button></view>
+    </block>
+
+    <!-- 已绑定 · 第二步：验证新邮箱归属 -->
+    <block wx:else>
+      <view class="email-tip">身份已验证 ✓（用{{emailVia==='phone' ? '已绑定手机号' : '当前邮箱'}}验证）请填写新邮箱并验证其归属，两步都通过才会替换。</view>
+      <view class="email-cur">当前邮箱：<text class="cur-email">{{user.email}}</text></view>
+      <view class="field"><view class="field-label">新邮箱</view>
+        <input class="input" value="{{emailNewInput}}" data-f="emailNewInput" bindinput="onEmailInput" placeholder="输入新的邮箱地址" /></view>
+      <view class="field"><view class="field-label">新邮箱验证码</view>
+        <view class="row gap">
+          <input class="input grow" value="{{emailNewCode}}" data-f="emailNewCode" bindinput="onEmailInput" />
+          <button class="btn small auto" bindtap="sendNewEmailCode" disabled="{{emailCooldown2>0}}">{{emailCooldown2>0?emailCooldown2+'s':'获取验证码'}}</button>
+        </view>
+      </view>
+      <view class="sheet-actions">
+        <button class="btn primary block" bindtap="doChangeEmail">确认更换</button>
+        <view class="email-note">更换成功后，原邮箱会收到一封变更提醒邮件。</view>
+      </view>
+    </block>
+  </view>
+</view>
+<include src="/pages/notice/notice-popup.wxml" />

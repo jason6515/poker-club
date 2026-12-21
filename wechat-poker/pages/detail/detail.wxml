@@ -1,0 +1,116 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="loading"><view class="dot"></view><view class="dot"></view><view class="dot"></view></view>
+  <view wx:elif="{{!t}}" class="empty"><view class="icon">🃏</view><view>比赛不存在或已删除</view></view>
+
+  <block wx:else>
+    <!-- 头部 -->
+    <view class="card card--glow">
+      <view class="row between">
+        <view class="grow">
+          <view class="row wrap" style="gap:10rpx;">
+            <text class="list-title" style="font-size:36rpx;">{{t.name}}</text>
+            <text class="badge {{t.typeClass}}">{{t.typeLabel}}</text>
+          </view>
+        </view>
+        <text class="badge {{t.status}}">{{t.statusLabel}}</text>
+      </view>
+
+      <view class="info-line" wx:if="{{t.startText}}">🕒 预约开赛：{{t.startText}}</view>
+      <view class="info-line" wx:if="{{t.startedText || t.finishedText}}">开赛 {{t.startedText||'—'}} · 结束 {{t.finishedText||'—'}}</view>
+      <view class="info-line cond-line">🎟 报名条件：<text class="cond-val">{{t.entryCond.full}}</text></view>
+      <view class="info-line">🎯 盲注：{{t.blind}} · 起始筹码：{{t.stack}}</view>
+      <view class="info-line" wx:if="{{t.currentLevel}}">📈 当前级别：Level {{t.currentLevel}}</view>
+      <view class="wrap" style="margin-top:12rpx;gap:10rpx;" wx:if="{{t.tags.length}}">
+        <text wx:for="{{t.tags}}" wx:key="*this" style="font-size:22rpx;color:#ffd76a;padding:3rpx 16rpx;border-radius:999rpx;background:rgba(255,193,7,.12);border:1rpx solid rgba(255,193,7,.4);">🏷 {{item}}</text>
+      </view>
+
+      <view class="stats" style="margin-top:18rpx;">
+        <view class="stat-box"><view class="num">{{t.total}}</view><view class="label">报名人数</view></view>
+        <view class="stat-box"><view class="num">{{t.remaining}}</view><view class="label">剩余</view></view>
+        <view class="stat-box"><view class="num">{{t.entryCond.short}}</view><view class="label">{{t.entryCond.sub}}</view></view>
+      </view>
+
+      <view class="wrap" style="margin-top:16rpx;">
+        <text class="chip" wx:for="{{t.rules}}" wx:key="*this">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- 我的参与 -->
+    <view class="card" wx:if="{{t.joined}}">
+      <view class="card-title">我的参与</view>
+      <view class="row wrap gap" style="gap:12rpx;">
+        <text class="badge {{t.myStatus==='已淘汰'?'finished':'running'}}">{{t.myStatus}}</text>
+        <text class="tiny muted" wx:if="{{t.tableText}}">{{t.tableText}}</text>
+        <text class="tiny muted" wx:if="{{t.rebuyCount||t.addonCount}}">Rebuy {{t.rebuyCount}} · Addon {{t.addonCount}}</text>
+      </view>
+      <view class="row gap" style="margin-top:18rpx;">
+        <button class="btn success grow" wx:if="{{t.canAddon}}" bindtap="addon">Addon</button>
+        <button class="btn warn grow" wx:if="{{t.canRebuy}}" bindtap="rebuy">Rebuy</button>
+        <button class="btn danger grow" wx:if="{{t.canWithdraw}}" bindtap="withdraw">退赛</button>
+      </view>
+    </view>
+
+    <!-- 报名 -->
+    <view class="card" wx:if="{{!t.joined && t.status!=='finished'}}">
+      <button class="btn primary lg block" bindtap="signup" disabled="{{!t.canSignup}}">
+        {{t.signupBtnText}}
+      </button>
+      <view class="tiny muted" style="text-align:center;margin-top:12rpx;" wx:if="{{t.signupHint}}">{{t.signupHint}}</view>
+    </view>
+
+    <!-- 奖励圈（表头 + 分列，与 web 端表格一致） -->
+    <view class="card" wx:if="{{reward.rows.length}}">
+      <view class="card-title">{{reward.title}}<text wx:if="{{reward.hint}}" class="rw-hint">{{reward.hint}}</text></view>
+      <view class="rw-table">
+        <view class="rw-head">
+          <view class="rw-c {{col.pos?'pos':''}}" wx:for="{{reward.columns}}" wx:for-item="col" wx:key="key">{{col.label}}</view>
+        </view>
+        <view class="rw-line" wx:for="{{reward.rows}}" wx:key="key">
+          <view class="rw-c pos">{{item.medal}}</view>
+          <view class="rw-c {{c.cls}}" wx:for="{{item.cells}}" wx:for-item="c" wx:key="*this">{{c.text}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 我的成绩 / 最终排名（结构与 web showHistoryDetail 一致） -->
+    <view class="card" wx:if="{{isFinished}}">
+      <view class="card-title">我的成绩 <text class="more">最终排名</text></view>
+
+      <block wx:if="{{myResult}}">
+        <view class="stats autogrid">
+          <view class="stat-box"><view class="num">{{myResult.position}}</view><view class="label">我的名次</view></view>
+          <view class="stat-box" wx:if="{{myResult.hasTickets}}"><view class="num">{{myResult.ticketsText}}</view><view class="label">奖励门票</view></view>
+          <view class="stat-box" wx:if="{{myResult.hasMonthly}}"><view class="num">{{myResult.monthlyText}}</view><view class="label">月票</view></view>
+          <view class="stat-box" wx:if="{{myResult.hasPoints}}"><view class="num">{{myResult.pointsText}}</view><view class="label">奖励积分</view></view>
+          <view class="stat-box"><view class="num {{myResult.statusLabel==='已淘汰'?'red':'green'}}">{{myResult.statusLabel}}</view><view class="label">我的状态</view></view>
+        </view>
+        <view class="tiny muted" style="margin-top:14rpx;line-height:1.7;">
+          我的带入：起始 {{myResult.startingStack}} · Rebuy {{myResult.rebuyCount}} 次 · Addon {{myResult.addonCount}} 次
+        </view>
+        <view class="tiny gold" wx:if="{{myResult.customText}}" style="margin-top:8rpx;">🏆 额外奖励：{{myResult.customText}}</view>
+      </block>
+      <view wx:else class="tiny muted">（未找到你在本场的数据）</view>
+
+      <!-- 全场概览 -->
+      <view class="stats autogrid" wx:if="{{stats}}" style="margin-top:18rpx;">
+        <view class="stat-box"><view class="num">{{stats.totalPlayers}}</view><view class="label">报名人数</view></view>
+        <view class="stat-box"><view class="num">{{stats.remainingPlayers}}</view><view class="label">剩余</view></view>
+        <view class="stat-box" wx:if="{{stats.hasRebuy}}"><view class="num">{{stats.rebuyCount}}</view><view class="label">总Rebuy</view></view>
+        <view class="stat-box" wx:if="{{stats.hasAddon}}"><view class="num">{{stats.addonCount}}</view><view class="label">总Addon</view></view>
+      </view>
+
+      <!-- 参赛人员与最终排名 -->
+      <view class="section-title" style="margin-top:24rpx;">🧑‍💼 参赛人员与最终排名 <text class="sub">{{standings.length}} 人</text></view>
+      <view wx:if="{{standings.length===0}}" class="tiny muted">暂无排名明细</view>
+      <view class="rank-line {{item.isMe?'is-me':''}}" wx:for="{{standings}}" wx:key="key">
+        <text class="rank-no {{item.position<=3?'top':''}}">{{item.position}}</text>
+        <avatar name="{{item.name}}" src="{{item.avatar}}" size="sm"></avatar>
+        <view class="grow" style="min-width:0;">
+          <view class="bold ellipsis" style="font-size:27rpx;">{{item.isMe?'⭐ ':''}}{{item.name}}{{item.isMe?'（我）':''}}</view>
+          <view class="rank-sub">{{item.sub}}</view>
+        </view>
+        <text class="rank-tag {{item.labelCls}}">{{item.resultLabel}}</text>
+      </view>
+    </view>
+  </block>
+</view>

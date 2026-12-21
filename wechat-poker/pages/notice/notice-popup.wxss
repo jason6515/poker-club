@@ -1,0 +1,70 @@
+/* 公告弹层（共用样式）：被各 tab 页 @import 引入，与「我的 → 公告」按钮同一套视觉 */
+.np-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(0, 0, 0, .66);
+  z-index: 999;                      /* 高于自定义 tabBar(150)，遮罩要盖住整屏 */
+  display: flex; align-items: center; justify-content: center;
+  padding: 40rpx;
+  animation: np-fade .18s ease-out;
+}
+@keyframes np-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.np-card {
+  width: 100%; max-width: 640rpx; max-height: 82vh;
+  background: linear-gradient(180deg, #1b1f27 0%, #14171d 100%);
+  border: 1rpx solid rgba(233, 200, 119, .22);
+  border-radius: 26rpx;
+  box-shadow: 0 24rpx 60rpx rgba(0, 0, 0, .55);
+  display: flex; flex-direction: column; overflow: hidden;
+  animation: np-pop .22s cubic-bezier(.2, .9, .3, 1.2);
+}
+@keyframes np-pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.np-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 30rpx 30rpx 12rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, .07);
+}
+.np-title-row { display: flex; align-items: center; gap: 12rpx; min-width: 0; }
+.np-title-ico { font-size: 30rpx; }
+.np-title {
+  font-size: 32rpx; font-weight: 700; color: #f5d98b;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.np-close {
+  flex: none; font-size: 30rpx; color: rgba(255, 255, 255, .5);
+  padding: 6rpx 10rpx; border-radius: 50%;
+}
+.np-close-h { color: #fff; background: rgba(255, 255, 255, .1); }
+
+.np-body { flex: 1; max-height: 58vh; padding: 24rpx 30rpx 8rpx; }
+.np-text { display: block; font-size: 27rpx; line-height: 1.8; color: #e8eaee; white-space: pre-wrap; word-break: break-all; }
+
+.np-imgs { display: flex; flex-wrap: wrap; gap: 14rpx; margin-top: 20rpx; }
+.np-img {
+  width: 190rpx; height: 190rpx; border-radius: 14rpx; background: #22262f;
+  border: 1rpx solid rgba(255, 255, 255, .08);
+}
+
+.np-files { margin-top: 20rpx; display: flex; flex-direction: column; gap: 12rpx; }
+.np-file {
+  display: flex; align-items: center; gap: 14rpx;
+  padding: 20rpx 22rpx; border-radius: 16rpx;
+  background: rgba(255, 255, 255, .05);
+  border: 1rpx solid rgba(255, 255, 255, .09);
+}
+.np-file-h { background: rgba(233, 200, 119, .12); border-color: rgba(233, 200, 119, .35); }
+.np-file-ico { flex: none; font-size: 36rpx; }
+.np-file-main { flex: 1; min-width: 0; }
+.np-file-name { display: block; font-size: 26rpx; color: #e8eaee; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.np-file-sub { display: block; font-size: 22rpx; color: rgba(255, 255, 255, .45); margin-top: 4rpx; }
+.np-file-arrow { flex: none; color: rgba(255, 255, 255, .35); font-size: 30rpx; }
+
+.np-foot { padding: 20rpx 30rpx 30rpx; }
+.np-btn { font-size: 28rpx; font-weight: 700; border-radius: 16rpx; padding: 6rpx 0; }
+
+/* 空态（没有公告）：点「公告」按钮也要有反馈 */
+.np-empty { display: flex; flex-direction: column; align-items: center; gap: 10rpx; padding: 30rpx 10rpx 40rpx; }
+.np-empty-ico { font-size: 60rpx; }
+.np-empty-t { font-size: 28rpx; font-weight: 700; color: #e8eaee; }
+.np-empty-s { font-size: 22rpx; color: rgba(255, 255, 255, .45); text-align: center; line-height: 1.6; }

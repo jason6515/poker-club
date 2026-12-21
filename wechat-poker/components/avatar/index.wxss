@@ -1,0 +1,16 @@
+.avatar {
+  flex-shrink: 0; border-radius: 50%; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #7c5cff 0%, #4dd0ff 100%);
+  border: 1rpx solid rgba(255, 255, 255, .24);
+  box-shadow: 0 8rpx 26rpx rgba(124, 92, 255, .32);
+}
+.av-img { width: 100%; height: 100%; display: block; }
+.av-txt { color: #06111f; font-weight: 800; line-height: 1; }
+
+.av-sm { width: 64rpx; height: 64rpx; }
+.av-sm .av-txt { font-size: 26rpx; }
+.av-md { width: 88rpx; height: 88rpx; }
+.av-md .av-txt { font-size: 34rpx; }
+.av-lg { width: 144rpx; height: 144rpx; }
+.av-lg .av-txt { font-size: 56rpx; }

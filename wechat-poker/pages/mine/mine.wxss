@@ -1,0 +1,329 @@
+/* 公告弹层：共用样式（自动弹 / 「📢 公告」按钮同一套） */
+@import "/pages/notice/notice-popup.wxss";
+
+/* 资料总卡（对齐 web mine-card；底色与光晕由 app.wxss 的 .card--glow 提供） */
+.mine-card { position: relative; }
+/* 「公告 / 设置」按钮：内联在资料头部右上（与 web 的 .mine-head-actions 一致，避免 absolute 定位错位） */
+.mine-head { display: flex; align-items: flex-start; gap: 20rpx; }
+.mine-head-actions { display: flex; gap: 12rpx; margin-left: auto; flex-shrink: 0; }
+.mine-head-actions .mha-ico { display: none; }
+@media (max-width: 480px) {
+  .mine-head { gap: 16rpx; }
+  .mine-head-actions .mha-txt { display: none; }
+  .mine-head-actions .mha-ico { display: inline; }
+}
+.head-info { min-width: 0; }
+.hi-line { display: flex; align-items: center; gap: 12rpx; margin-top: 8rpx; min-width: 0; }
+.hi-line:first-child { margin-top: 0; }
+.bind-chip {
+  font-size: 20rpx; line-height: 30rpx; padding: 2rpx 14rpx; border-radius: 999rpx;
+  border: 1rpx solid var(--line); color: var(--dim); white-space: nowrap;
+}
+.bind-chip.on { color: var(--gold); border-color: rgba(233,200,119,.42); background: rgba(233,200,119,.1); }
+.bind-chip.off { border-style: dashed; opacity: .7; }
+.hi-name { font-size: 34rpx; font-weight: 800; flex-shrink: 0; letter-spacing: .5rpx; }
+.hi-no { font-size: 22rpx; color: var(--dim); font-weight: 600; }
+.hi-dim { font-size: 24rpx; color: var(--dim); white-space: nowrap; overflow: hidden; }
+.acct {
+  background: rgba(0,0,0,.32); padding: 2rpx 12rpx; border-radius: 8rpx;
+  color: var(--gold); font-family: "SFMono-Regular", Consolas, monospace;
+  flex-shrink: 0;
+}
+/* 冠军卡数值：非渐变、纯琥珀色（渐变会吃掉 emoji/特殊字符） */
+.champ-num { color: #ff9f43 !important; background: none; -webkit-text-fill-color: #ff9f43; }
+
+/* 门店余额/门票数值 */
+.store-tk { color: var(--text); font-weight: 600; }
+
+/* 说明文案中的强调色（原挂在 .email-row 下；邮箱/手机行已并入「账户设置」，这里升为通用类） */
+.warn-t { color: var(--orange); }
+
+/* 邮箱更换弹层（两步验证） */
+.email-tip { font-size: 23rpx; color: var(--dim); line-height: 1.6; margin-bottom: 18rpx; }
+.email-cur {
+  font-size: 24rpx; color: var(--dim);
+  background: rgba(255,255,255,.04); border: 1rpx solid var(--line); border-radius: 12rpx;
+  padding: 16rpx 20rpx; margin-bottom: 20rpx;
+}
+.email-cur .cur-email { color: var(--gold); font-weight: 600; }
+.email-note { font-size: 21rpx; color: var(--dim-2); line-height: 1.6; margin-top: 18rpx; text-align: center; }
+
+/* 段位进度 */
+.tier-progress { margin-top: 20rpx; }
+.tp-label { font-size: 22rpx; color: var(--dim); margin-bottom: 10rpx; }
+.tp-label .bold { color: var(--gold); }
+.tp-bar {
+  height: 14rpx; background: rgba(255,255,255,.08); border-radius: 999rpx; overflow: hidden;
+}
+.tp-bar view {
+  height: 100%; border-radius: 999rpx;
+  background: linear-gradient(90deg, #c79a45, #f8e6ac);
+  box-shadow: 0 0 16rpx rgba(233,200,119,.5);
+}
+
+/* 邀请函 */
+.tag { font-size: 20rpx; padding: 2rpx 14rpx; border-radius: 999rpx; border: 1rpx solid; }
+.tag.unused { color: var(--green); border-color: rgba(47,208,122,.4); }
+.tag.used { color: var(--red); border-color: rgba(255,92,92,.4); }
+.code-chip { background: rgba(233,200,119,.15); padding: 2rpx 12rpx; border-radius: 8rpx; color: var(--gold); }
+.list-item.plain { padding: 20rpx 24rpx; }
+
+/* 底部按钮排 */
+.btn-row { display: flex; gap: 18rpx; margin-top: 34rpx; }
+
+.op-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
+  height: 92rpx; border-bottom: 1rpx solid var(--line); font-size: 28rpx;
+}
+.op-row:last-child { border-bottom: none; }
+.picker-val { font-size: 26rpx; color: var(--dim); }
+
+.tier-row { display: flex; align-items: flex-start; gap: 16rpx; padding: 16rpx 0; border-bottom: 1rpx solid var(--line); }
+.tier-row:last-child { border-bottom: none; }
+.tier-icon { font-size: 40rpx; }
+
+/* 资料编辑 */
+.avatar-edit {
+  display: flex; flex-direction: column; align-items: center; gap: 12rpx;
+  padding: 20rpx 0 24rpx;
+}
+
+/* 验证方式选择 / 账号名修改入口 */
+.chip { padding: 10rpx 22rpx; border-radius: 999rpx; border: 1rpx solid var(--line-2); color: var(--dim); font-size: 24rpx; }
+.chip.on { border-color: var(--gold); color: var(--gold); background: rgba(233,200,119,.10); font-weight: 600; }
+.link-t { color: var(--gold); font-size: 22rpx; text-decoration: underline; }
+
+/* 账户设置弹窗：设置行列表（图标 / 名称+说明 / 状态 / 箭头） */
+.set-list { display: flex; flex-direction: column; }
+.set-row {
+  display: flex; align-items: center; gap: 18rpx;
+  padding: 22rpx 16rpx; border-radius: 18rpx;
+  border: 1rpx solid transparent;
+}
+.set-row + .set-row { margin-top: 4rpx; }
+.set-row:active { background: rgba(233,200,119,.08); }
+.set-ico {
+  flex: none; width: 66rpx; height: 66rpx; border-radius: 18rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32rpx; line-height: 1;
+  background: rgba(233,200,119,.1); border: 1rpx solid rgba(233,200,119,.22);
+}
+.set-main { flex: 1; min-width: 0; }
+.set-name { font-size: 28rpx; font-weight: 600; color: var(--text); }
+.set-sub {
+  font-size: 22rpx; color: var(--dim); margin-top: 6rpx;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.set-state {
+  flex: none; font-size: 20rpx; font-weight: 600; line-height: 32rpx;
+  padding: 0 14rpx; border-radius: 999rpx;
+  border: 1rpx solid var(--line); color: var(--dim); white-space: nowrap;
+}
+.set-state.ok { color: #7ee2a8; border-color: rgba(47,208,122,.4); background: rgba(47,208,122,.1); }
+.set-state.warn { color: #ffc078; border-color: rgba(255,159,67,.4); background: rgba(255,159,67,.1); }
+.set-state.off { border-style: dashed; }
+.set-arrow { flex: none; font-size: 34rpx; color: var(--dim); opacity: .7; line-height: 1; }
+
+/* 独立榜单卡片（后台每新增一个积分类型就多一张卡） */
+.score-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200rpx, 1fr));
+  gap: 18rpx;
+  margin-top: 18rpx;
+}
+.score-card {
+  position: relative;
+  padding: 24rpx 22rpx 20rpx;
+  border-radius: 22rpx;
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgba(176,124,255,.16) 0%, rgba(176,124,255,0) 58%),
+    linear-gradient(160deg, #1b2743 0%, #111725 100%);
+  border: 1rpx solid rgba(176,124,255,.3);
+  box-shadow: var(--inset);
+  overflow: hidden;
+}
+.score-card::before {
+  content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1rpx;
+  background: linear-gradient(90deg, transparent, rgba(176,124,255,.55), transparent);
+}
+.score-card .sc-head { display: flex; align-items: center; gap: 8rpx; min-width: 0; }
+.score-card .sc-ico { flex: none; font-size: 26rpx; line-height: 1; }
+.score-card .sc-nm {
+  font-size: 23rpx; font-weight: 700; color: var(--text); overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.score-card .sc-num {
+  margin-top: 12rpx; font-size: 44rpx; font-weight: 800; line-height: 1.15; letter-spacing: -1rpx;
+  font-variant-numeric: tabular-nums;
+  background: var(--gold-grad); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--gold);
+}
+.score-card .sc-unit { font-size: .55em; font-weight: 700; margin-left: 4rpx; -webkit-text-fill-color: currentColor; }
+.score-card .sc-sea { margin-top: 6rpx; font-size: 21rpx; color: var(--dim); }
+
+/* 页脚：退出登录已收进「⚙ 设置」，这里只剩版本号（居中、低存在感） */
+.mine-foot {
+  display: flex; flex-direction: column; align-items: center;
+  margin-top: 40rpx; padding-top: 30rpx;
+  border-top: 1rpx solid var(--line);
+}
+.mine-ver { font-size: 21rpx; text-align: center; letter-spacing: .4rpx; opacity: .75; }
+/* 设置行 · 危险操作（退出登录）：红色图标与文字，与其它行明确区分 */
+.set-row.danger .set-ico { background: rgba(255,138,128,.1); border-color: rgba(255,138,128,.26); color: #ff8a80; }
+.set-row.danger .set-name { color: #ff8a80; }
+.set-row.danger:active { background: rgba(255,138,128,.12); }
+
+/* 资料区四行分组：昵称 / 账号+段位 / 注册日期 / 绑定状态 */
+.head-info { display: flex; flex-direction: column; gap: 10rpx; }
+.hi-row-acct { flex-wrap: wrap; gap: 10rpx; }
+.hi-acct {
+  font-family: SFMono-Regular, Consolas, monospace;
+  font-size: 22rpx; font-weight: 600; color: var(--gold);
+  background: rgba(233,200,119,.1); border: 1rpx solid rgba(233,200,119,.26);
+  border-radius: 10rpx; padding: 2rpx 14rpx;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hi-row-date { font-size: 22rpx; color: var(--dim); }
+.hi-row-bind { flex-wrap: wrap; gap: 10rpx; }
+.bind-chip {
+  font-size: 20rpx; line-height: 32rpx; padding: 0 16rpx; border-radius: 999rpx;
+  border: 1rpx solid var(--line); color: var(--dim); white-space: nowrap;
+}
+.bind-chip.on { color: var(--gold); border-color: rgba(233,200,119,.42); background: rgba(233,200,119,.1); }
+.bind-chip.off { border-style: dashed; opacity: .7; }
+.hi-name { font-size: 34rpx; font-weight: 800; flex-shrink: 0; letter-spacing: .5rpx; }
+.hi-no { font-size: 22rpx; color: var(--dim); font-weight: 600; }
+.hi-dim { font-size: 24rpx; color: var(--dim); white-space: nowrap; overflow: hidden; }
+.acct {
+  background: rgba(0,0,0,.32); padding: 2rpx 12rpx; border-radius: 8rpx;
+  color: var(--gold); font-family: "SFMono-Regular", Consolas, monospace;
+  flex-shrink: 0;
+}
+/* 冠军卡数值：非渐变、纯琥珀色（渐变会吃掉 emoji/特殊字符） */
+.champ-num { color: #ff9f43 !important; background: none; -webkit-text-fill-color: #ff9f43; }
+
+/* 门店余额/门票数值 */
+.store-tk { color: var(--text); font-weight: 600; }
+
+/* 说明文案中的强调色（原挂在 .email-row 下；邮箱/手机行已并入「账户设置」，这里升为通用类） */
+.warn-t { color: var(--orange); }
+
+/* 邮箱更换弹层（两步验证） */
+.email-tip { font-size: 23rpx; color: var(--dim); line-height: 1.6; margin-bottom: 18rpx; }
+.email-cur {
+  font-size: 24rpx; color: var(--dim);
+  background: rgba(255,255,255,.04); border: 1rpx solid var(--line); border-radius: 12rpx;
+  padding: 16rpx 20rpx; margin-bottom: 20rpx;
+}
+.email-cur .cur-email { color: var(--gold); font-weight: 600; }
+.email-note { font-size: 21rpx; color: var(--dim-2); line-height: 1.6; margin-top: 18rpx; text-align: center; }
+
+/* 段位进度 */
+.tier-progress { margin-top: 20rpx; }
+.tp-label { font-size: 22rpx; color: var(--dim); margin-bottom: 10rpx; }
+.tp-label .bold { color: var(--gold); }
+.tp-bar {
+  height: 14rpx; background: rgba(255,255,255,.08); border-radius: 999rpx; overflow: hidden;
+}
+.tp-bar view {
+  height: 100%; border-radius: 999rpx;
+  background: linear-gradient(90deg, #c79a45, #f8e6ac);
+  box-shadow: 0 0 16rpx rgba(233,200,119,.5);
+}
+
+/* 邀请函 */
+.tag { font-size: 20rpx; padding: 2rpx 14rpx; border-radius: 999rpx; border: 1rpx solid; }
+.tag.unused { color: var(--green); border-color: rgba(47,208,122,.4); }
+.tag.used { color: var(--red); border-color: rgba(255,92,92,.4); }
+.code-chip { background: rgba(233,200,119,.15); padding: 2rpx 12rpx; border-radius: 8rpx; color: var(--gold); }
+.list-item.plain { padding: 20rpx 24rpx; }
+
+/* 底部按钮排 */
+.btn-row { display: flex; gap: 18rpx; margin-top: 34rpx; }
+
+.op-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
+  height: 92rpx; border-bottom: 1rpx solid var(--line); font-size: 28rpx;
+}
+.op-row:last-child { border-bottom: none; }
+.picker-val { font-size: 26rpx; color: var(--dim); }
+
+.tier-row { display: flex; align-items: flex-start; gap: 16rpx; padding: 16rpx 0; border-bottom: 1rpx solid var(--line); }
+.tier-row:last-child { border-bottom: none; }
+.tier-icon { font-size: 40rpx; }
+
+/* 资料编辑 */
+.avatar-edit {
+  display: flex; flex-direction: column; align-items: center; gap: 12rpx;
+  padding: 20rpx 0 24rpx;
+}
+
+/* 验证方式选择 / 账号名修改入口 */
+.chip { padding: 10rpx 22rpx; border-radius: 999rpx; border: 1rpx solid var(--line-2); color: var(--dim); font-size: 24rpx; }
+.chip.on { border-color: var(--gold); color: var(--gold); background: rgba(233,200,119,.10); font-weight: 600; }
+.link-t { color: var(--gold); font-size: 22rpx; text-decoration: underline; }
+
+/* 独立榜单卡片（后台每新增一个积分类型就多一张卡） */
+.score-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200rpx, 1fr));
+  gap: 18rpx;
+  margin-top: 18rpx;
+}
+.score-card {
+  position: relative;
+  padding: 24rpx 22rpx 20rpx;
+  border-radius: 22rpx;
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgba(176,124,255,.16) 0%, rgba(176,124,255,0) 58%),
+    linear-gradient(160deg, #1b2743 0%, #111725 100%);
+  border: 1rpx solid rgba(176,124,255,.3);
+  box-shadow: var(--inset);
+  overflow: hidden;
+}
+.score-card::before {
+  content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1rpx;
+  background: linear-gradient(90deg, transparent, rgba(176,124,255,.55), transparent);
+}
+.score-card .sc-head { display: flex; align-items: center; gap: 8rpx; min-width: 0; }
+.score-card .sc-ico { flex: none; font-size: 26rpx; line-height: 1; }
+.score-card .sc-nm {
+  font-size: 23rpx; font-weight: 700; color: var(--text); overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.score-card .sc-num {
+  margin-top: 12rpx; font-size: 44rpx; font-weight: 800; line-height: 1.15; letter-spacing: -1rpx;
+  font-variant-numeric: tabular-nums;
+  background: var(--gold-grad); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--gold);
+}
+.score-card .sc-unit { font-size: .55em; font-weight: 700; margin-left: 4rpx; -webkit-text-fill-color: currentColor; }
+.score-card .sc-sea { margin-top: 6rpx; font-size: 21rpx; color: var(--dim); }
+
+/* 资产四宫格（去掉上方图标后更清爽） */
+.stats.grid.assets { grid-template-columns: repeat(3, 1fr); }
+.stats.assets .stat-box .num { font-size: 46rpx; }
+.stats.assets .stat-box .label { margin-top: 10rpx; font-size: 23rpx; }
+/* 榜单说明弹层 */
+.guide-intro {
+  font-size: 24rpx; line-height: 1.85; color: var(--dim);
+  padding: 22rpx 24rpx; margin-bottom: 22rpx; border-radius: 18rpx;
+  background: rgba(255,255,255,.04);
+  border-left: 4rpx solid rgba(233,200,119,.5);
+}
+.guide-sec-title { font-size: 23rpx; font-weight: 700; color: var(--text); margin: 4rpx 0 14rpx; }
+.gt-acct-hint { font-size: 21rpx; color: var(--dim); margin-bottom: 10rpx; }
+
+
+
+/* ===== V3 我的页：卡片极光顶 + 资产数字金调 ===== */
+.mine-card { position: relative; overflow: hidden; }
+.mine-card::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 240rpx;
+  background: linear-gradient(120deg, rgba(124, 92, 255, .16), rgba(77, 208, 255, .09), transparent);
+  pointer-events: none;
+}
+/* WXSS 不支持通用选择符 *，用元素选择器保证内容压在渐变之上 */
+.mine-card > view { position: relative; }
+.mine-card > scroll-view { position: relative; }
+.assets .stat-box .num { color: #ffd98a; }

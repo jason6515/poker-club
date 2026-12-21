@@ -1,0 +1,92 @@
+<view class="page page--tab">
+
+  <!-- 战绩总览（对齐 web mine-card） -->
+  <view class="card card--glow" wx:if="{{user}}">
+    <view class="row gap">
+      <avatar name="{{user.nickname}}" src="{{user.avatar}}" size="lg" />
+      <view class="grow">
+        <view class="row wrap" style="gap:8rpx;">
+          <text class="bold" style="font-size:34rpx;">{{user.nickname}}</text>
+          <text class="tiny muted">#{{user.memberNoFormatted}}</text>
+        </view>
+        <view class="row wrap" style="margin-top:6rpx;gap:8rpx;">
+          <text class="badge gold" wx:if="{{tierText}}">{{tierText}}</text>
+        </view>
+        <view class="tiny muted" style="margin-top:6rpx;">总计 {{total}} 场 · 当前筛选（{{scopeLabel}}）{{history.length}} 场</view>
+      </view>
+    </view>
+    <!-- 上排「总计」（全部累计），下排「当前所选赛季」 -->
+    <view class="stats grid" style="margin-top:20rpx;">
+      <view class="stat-box"><view class="num">{{stats.lifetime.participations||0}}</view><view class="label">总参赛</view></view>
+      <view class="stat-box"><view class="num">{{stats.lifetime.cashes||0}}</view><view class="label">总进圈</view></view>
+      <view class="stat-box"><view class="num">{{stats.lifetime.wins||0}}</view><view class="label">总冠军</view></view>
+      <view class="stat-box"><view class="num">{{stats.lifetime.points||0}}</view><view class="label">总积分</view></view>
+    </view>
+    <view class="stats grid" style="margin-top:12rpx;" wx:if="{{!isAllScope}}">
+      <view class="stat-box"><view class="num">{{stats.season.participations||0}}</view><view class="label">本赛季参赛</view></view>
+      <view class="stat-box"><view class="num">{{stats.season.cashes||0}}</view><view class="label">本赛季进圈</view></view>
+      <view class="stat-box"><view class="num">{{stats.season.wins||0}}</view><view class="label">本赛季冠军</view></view>
+      <view class="stat-box"><view class="num">{{stats.season.points||0}}</view><view class="label">本赛季积分</view></view>
+    </view>
+    <view class="tiny muted" style="margin-top:12rpx;" wx:if="{{isAllScope}}">
+      上排为总计（全部累计）；当前为「全部 · 累计」口径
+    </view>
+    <view class="tiny muted" style="margin-top:12rpx;" wx:else>
+      上排为总计（全部累计） · 下排为当前赛季（{{scopeLabel}}）
+    </view>
+  </view>
+
+  <!-- 赛季筛选：紧贴「历史成绩」列表上方（年份 → 赛季 两级，默认最新赛季，可切「全部年份」看累计） -->
+  <view class="row wrap" style="align-items:center;gap:12rpx;padding:4rpx 24rpx 14rpx;">
+    <text class="tiny muted">年份</text>
+    <picker mode="selector" range="{{yearLabels}}" value="{{yearIndex}}" bindchange="onYearChange">
+      <text class="badge gold">{{yearLabel}} ▾</text>
+    </picker>
+    <text class="tiny muted">赛季</text>
+    <picker mode="selector" range="{{seasonLabels}}" value="{{seasonIndex}}" bindchange="onSeasonChange">
+      <text class="badge gold">{{seasonLabel}} ▾</text>
+    </picker>
+    <text class="tiny muted">统计分「本赛季 / 累计」</text>
+  </view>
+
+  <view class="section-title">📊 历史成绩 <text class="sub">（{{scopeLabel}} {{history.length}} 场 / 共 {{total}} 场）</text></view>
+
+  <view wx:if="{{loading}}" class="loading"><view class="dot"></view><view class="dot"></view><view class="dot"></view></view>
+  <view wx:elif="{{history.length===0}}" class="empty">
+    <view class="icon">📊</view>
+    <view>{{total>0?'当前筛选范围内没有比赛记录':'还没有比赛记录'}}</view>
+    <view class="tip">{{total>0?'可切换上方赛季查看':'参赛并完赛后这里会展示你的名次、奖励门票、月票与积分'}}</view>
+  </view>
+
+  <block wx:else>
+    <view class="h-item list-item tap" wx:for="{{history}}" wx:key="tournamentId" bindtap="gotoDetail" data-id="{{item.tournamentId}}">
+      <view class="h-main">
+        <view class="h-head">
+          <text class="h-name">{{item.name}}</text>
+          <text class="h-when">{{item.dateText}}</text>
+        </view>
+        <view class="h-tags" wx:if="{{item.features || item.tags.length}}">
+          <text class="h-feature" wx:if="{{item.features}}">{{item.features}}</text>
+          <text class="h-tag" wx:for="{{item.tags}}" wx:for-item="t" wx:key="*this">{{t}}</text>
+        </view>
+        <view class="h-facts">
+          <text class="h-fact">👥 {{item.totalPlayers}} 人参赛</text>
+          <text class="h-fact" wx:if="{{item.timeText}}">🕒 {{item.timeText}}</text>
+        </view>
+        <view class="h-chips" wx:if="{{item.chips.length}}">
+          <text class="h-chips-label">🎁 获得奖励</text>
+          <text class="h-chip" wx:for="{{item.chips}}" wx:for-item="c" wx:key="*this">{{c}}</text>
+        </view>
+        <view class="h-foot">
+          <text class="h-pos {{item.posClass}}">{{item.posTitle}}</text>
+          <text class="h-more">查看详情 ›</text>
+        </view>
+      </view>
+      <text class="anti-farm-tag" wx:if="{{item.blocked}}" title="{{item.blockedTip}}">🛡 本场积分未计入（防刷分）</text>
+    </view>
+  </block>
+
+</view>
+
+<!-- 公告弹层（共用）：进入自动弹 / 「📢 公告」按钮同一套 -->
+<include src="/pages/notice/notice-popup.wxml" />

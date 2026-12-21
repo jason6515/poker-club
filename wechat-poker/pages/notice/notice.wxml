@@ -1,0 +1,36 @@
+<view class="np-page">
+  <view wx:if="{{loading}}" class="np-loading">加载中…</view>
+
+  <block wx:elif="{{ok}}">
+    <view class="np-title">{{title}}</view>
+
+    <view class="np-content" wx:if="{{content}}">
+      <text>{{content}}</text>
+    </view>
+
+    <view class="np-imgs" wx:if="{{images.length}}">
+      <image wx:for="{{images}}" wx:key="url" src="{{item.url}}" mode="aspectFill"
+             class="np-img" data-url="{{item.url}}" bindtap="previewImage" />
+    </view>
+
+    <view class="np-files" wx:if="{{attachments.length}}">
+      <view class="np-file" wx:for="{{attachments}}" wx:key="url" data-idx="{{index}}" bindtap="openFile">
+        <text class="np-file-ico">{{item.icon}}</text>
+        <view class="np-file-main">
+          <text class="np-file-name">{{item.name}}</text>
+          <text class="np-file-sub">{{item.sizeText}} · 点击预览</text>
+        </view>
+        <text class="np-file-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="np-foot">
+      <button class="btn primary block" bindtap="onKnow">我知道了</button>
+    </view>
+  </block>
+
+  <view wx:else class="np-empty">
+    <text class="np-empty-ico">📢</text>
+    <text class="np-empty-t">当前没有公告</text>
+  </view>
+</view>

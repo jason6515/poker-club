@@ -1,0 +1,23 @@
+.info-line {
+  font-size: 26rpx; color: var(--dim); line-height: 1.5;
+  padding: 12rpx 0; border-bottom: 1rpx solid rgba(255, 255, 255, .05);
+}
+.info-line:last-of-type { border-bottom: none; }
+
+/* 奖励圈表格样式见 app.wxss 的 .rw-table（赛事弹层与详情页共用） */
+
+/* 参赛人员与最终排名：每人一张独立卡片（对齐 web 选手端 list-item 卡片样式） */
+.rank-line {
+  display: flex; align-items: center; gap: 16rpx; padding: 22rpx 20rpx; margin-top: 16rpx;
+  background: rgba(255,255,255,.04); border: 1rpx solid var(--line); border-radius: 18rpx;
+}
+.rank-line.is-me { background: rgba(233,200,119,.10); border-color: rgba(233,200,119,.5); }
+.rank-no { width: 56rpx; text-align: center; font-weight: 800; font-size: 32rpx; color: var(--dim); flex-shrink: 0; }
+.rank-no.top { color: var(--gold); }
+.rank-sub { font-size: 21rpx; color: var(--dim); line-height: 1.6; margin-top: 6rpx; }
+.rank-tag { flex-shrink: 0; font-size: 22rpx; font-weight: 600; }
+
+/* 报名条件（写清门票 / 月票 / 冠军卡 / 邀请函，0 门票 = 免费报名） */
+.cond-line { color: #ffd76a; font-weight: 600; }
+.cond-val { color: #fff; }
+.cond-note { font-size: 22rpx; color: #9aa4b8; margin: 2rpx 0 4rpx 4rpx; line-height: 1.5; }

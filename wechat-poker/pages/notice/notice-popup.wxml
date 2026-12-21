@@ -1,0 +1,63 @@
+<!-- 公告弹层（共用）：自动弹与「我的 → 📢 公告」按钮都用它。
+     用 <include> 引入而不是自定义组件 —— 组件在个别基础库下不渲染（表现为「点了没反应」），
+     include 与页面同数据域，任何基础库都稳定。 -->
+<view class="np-mask" wx:if="{{showNotice}}" bindtap="closeNotice">
+  <view class="np-card" catchtap="noop">
+    <view class="np-head">
+      <view class="np-title-row">
+        <text class="np-title-ico">📢</text>
+        <text class="np-title">{{noticeTitle}}</text>
+      </view>
+      <view class="np-close" hover-class="np-close-h" bindtap="closeNotice">✕</view>
+    </view>
+
+    <scroll-view scroll-y class="np-body" enhanced="{{true}}" show-scrollbar="{{false}}">
+      <!-- 没有公告（开关关闭 / 内容为空）：给明确反馈，不要「点了没反应」 -->
+      <view wx:if="{{noticeEmpty}}" class="np-empty">
+        <text class="np-empty-ico">📭</text>
+        <text class="np-empty-t">当前没有公告</text>
+        <text class="np-empty-s">俱乐部暂时没有发布新通知，有活动会第一时间在这里告诉大家</text>
+      </view>
+
+      <block wx:else>
+        <!-- 正文按段渲染：链接段可点（openNoticeLink → web-view / 复制） -->
+        <view wx:if="{{noticeContent}}" class="np-text">
+          <block wx:for="{{noticeSegments}}" wx:key="idx">
+            <text wx:if="{{item.type==='link'}}" class="np-link" bindtap="openNoticeLink" data-url="{{item.url}}">{{item.text}}</text>
+            <text wx:else>{{item.text}}</text>
+          </block>
+        </view>
+        <view wx:if="{{noticeImages.length}}" class="np-imgs">
+          <image
+            wx:for="{{noticeImages}}"
+            wx:key="url"
+            class="np-img"
+            src="{{item.url}}"
+            mode="aspectFill"
+            data-url="{{item.url}}"
+            bindtap="previewNoticeImage" />
+        </view>
+        <view wx:if="{{noticeFiles.length}}" class="np-files">
+          <view
+            class="np-file"
+            wx:for="{{noticeFiles}}"
+            wx:key="url"
+            data-idx="{{index}}"
+            hover-class="np-file-h"
+            bindtap="openNoticeFile">
+            <text class="np-file-ico">{{item.icon}}</text>
+            <view class="np-file-main">
+              <text class="np-file-name">{{item.name}}</text>
+              <text class="np-file-sub">{{item.sizeText}} · 点击预览</text>
+            </view>
+            <text class="np-file-arrow">›</text>
+          </view>
+        </view>
+      </block>
+    </scroll-view>
+
+    <view class="np-foot">
+      <button class="btn primary block np-btn" hover-class="btn-hover" bindtap="closeNotice">我知道了</button>
+    </view>
+  </view>
+</view>

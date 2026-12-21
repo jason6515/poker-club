@@ -1,0 +1,61 @@
+<view class="page page--tab">
+
+  <!-- 极光 Hero + 数据胶囊 -->
+  <view class="sc-hero">
+    <view class="sc-hero-glow"></view>
+    <view class="sc-hero-kicker">HALL OF FAME</view>
+    <view class="sc-hero-title">选手风采</view>
+    <view class="sc-hero-sub">星光不问赶路人 · 每一手都是传奇</view>
+    <view class="sc-hero-stats" wx:if="{{items.length}}">
+      <text><text class="b">{{items.length}}</text>位选手</text>
+      <text><text class="b">{{honorCount}}</text>项荣誉</text>
+      <text><text class="b">{{tagCount}}</text>个标签</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading"><view class="dot"></view><view class="dot"></view><view class="dot"></view></view>
+
+  <view wx:elif="{{!enabled}}" class="empty">
+    <view class="icon">🌟</view>
+    <view>风采栏目暂未开放</view>
+  </view>
+
+  <view wx:elif="{{items.length===0}}" class="empty">
+    <view class="icon">🌟</view>
+    <view>暂无选手风采</view>
+  </view>
+
+  <block wx:else>
+    <!-- 全部选手统一平铺（等权卡片，不再单独放大「焦点选手」） -->
+    <view class="sc-grid">
+      <view class="sc-card" wx:for="{{items}}" wx:key="id">
+        <view class="sc-photo" bindtap="previewMedia" data-photo="{{item.photo}}">
+          <video wx:if="{{item.hasVideo}}" id="v-{{item.id}}" class="sc-photo-img sc-media-video" src="{{item.video}}" controls
+                 autoplay="{{item.videoMode==='auto'}}" loop="{{item.videoLoop}}" muted="{{item.videoMuted}}"
+                 object-fit="cover" show-fullscreen-btn="{{true}}" show-play-btn="{{true}}" enable-progress-gesture="{{true}}"
+                 poster="{{item.photoIsImg ? item.photo : ''}}" catchtap="noop"></video>
+          <image wx:elif="{{item.photoIsImg}}" class="sc-photo-img" src="{{item.photo}}" mode="aspectFill" />
+          <view wx:else class="sc-photo-fallback">{{item.photo || '🃏'}}</view>
+          <view wx:if="{{item.hasVideo}}" class="sc-fs-btn" catchtap="enterFs" data-vid="v-{{item.id}}">⛶</view>
+          <view class="sc-photo-glow"></view>
+          <text class="sc-photo-name">{{item.name}}</text>
+          <text class="sc-video-badge" wx:if="{{item.hasVideo}}">🎬 视频</text>
+          <text class="sc-rank">{{item.displayRank}}</text>
+        </view>
+        <view class="sc-body">
+          <view class="sc-tags" wx:if="{{item.tags.length}}">
+            <text class="sc-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+          </view>
+          <view class="sc-slogan" wx:if="{{item.slogan}}">“{{item.slogan}}”</view>
+          <view class="sc-achs" wx:if="{{item.achievements.length}}">
+            <view class="sc-ach" wx:for="{{item.achievements}}" wx:for-item="ach" wx:key="*this">🏆 {{ach}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+</view>
+
+<!-- 公告弹层（共用）：进入自动弹 / 「📢 公告」按钮同一套 -->
+<include src="/pages/notice/notice-popup.wxml" />

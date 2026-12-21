@@ -1,0 +1,26 @@
+/* 公告页（与 web 弹窗同款内容：正文 / 图片 / 附件） */
+page { background: #070a12; }
+.np-page { min-height: 100vh; padding: 28rpx 30rpx 60rpx; box-sizing: border-box; }
+.np-loading { padding: 80rpx 0; text-align: center; color: rgba(255,255,255,.45); font-size: 26rpx; }
+
+.np-title { font-size: 34rpx; font-weight: 700; color: #f5d98b; margin-bottom: 20rpx; }
+
+.np-content { background: #12161f; border: 1rpx solid rgba(255,255,255,.08); border-radius: 16rpx; padding: 24rpx; }
+.np-content text { font-size: 27rpx; line-height: 1.85; color: #e8eaee; white-space: pre-wrap; word-break: break-all; }
+
+.np-imgs { display: flex; flex-wrap: wrap; gap: 14rpx; margin-top: 20rpx; }
+.np-img { width: 210rpx; height: 210rpx; border-radius: 12rpx; background: #22262f; }
+
+.np-files { margin-top: 20rpx; display: flex; flex-direction: column; gap: 14rpx; }
+.np-file { display: flex; align-items: center; gap: 16rpx; padding: 22rpx 22rpx; border-radius: 14rpx; background: #12161f; border: 1rpx solid rgba(255,255,255,.08); }
+.np-file-ico { font-size: 38rpx; }
+.np-file-main { flex: 1; min-width: 0; }
+.np-file-name { display: block; font-size: 27rpx; color: #e8eaee; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.np-file-sub { display: block; font-size: 22rpx; color: rgba(255,255,255,.45); margin-top: 6rpx; }
+.np-file-arrow { color: rgba(255,255,255,.35); font-size: 32rpx; }
+
+.np-foot { margin-top: 36rpx; }
+
+.np-empty { padding: 140rpx 0; text-align: center; }
+.np-empty-ico { display: block; font-size: 72rpx; margin-bottom: 16rpx; }
+.np-empty-t { font-size: 27rpx; color: rgba(255,255,255,.5); }

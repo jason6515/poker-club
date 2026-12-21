@@ -1,0 +1,10 @@
+.head-card {
+  display: flex; flex-direction: column; align-items: center;
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgba(233,200,119,.12) 0%, rgba(233,200,119,0) 58%),
+    linear-gradient(150deg, #1b2743 0%, #131b2c 64%);
+  border-color: rgba(233,200,119,.18);
+}
+.avatar.lg { background: linear-gradient(135deg, #f8e6ac, #e9c877 45%, #c79a45); color: #241a05; }
+.rec { padding: 18rpx 0; border-bottom: 1rpx solid var(--line); }
+.rec:last-child { border-bottom: none; }

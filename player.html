@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>选手中心 - 智竞俱乐部</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/player.css">
+</head>
+<body data-role="player">
+
+<!-- 氛围背景层（固定，不参与交互） -->
+<div class="p-bg" aria-hidden="true"></div>
+
+<!-- 顶部栏（登录后显示；认证页隐藏，让登录页成为完整的首屏） -->
+<header class="p-header">
+  <div class="p-header-logo"><span id="pBrandLogo">&#127183;</span><span id="pClubName">智竞俱乐部</span></div>
+  <div class="p-header-user" id="pHeaderUser"></div>
+</header>
+
+<main class="p-main">
+  <!-- ============ 登录视图 ============ -->
+  <section id="view-login" class="view">
+    <div class="auth-hero">
+      <div class="auth-logo-badge" id="pLoginLogo">&#127183;</div>
+      <div class="auth-club" id="pLoginClubName">智竞俱乐部</div>
+      <div class="auth-tagline">选手中心 · 报名 / 战绩 / 资产一站式</div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active">账号密码</button>
+        <button type="button" class="auth-tab" onclick="PlayerApp.showView('login-email')">邮箱验证码</button>
+        <button type="button" class="auth-tab" id="login_phone_entry" style="display:none;" onclick="PlayerApp.showView('login-phone')">手机验证码</button>
+      </div>
+
+      <div class="auth-block-title">欢迎回来</div>
+      <div class="auth-sub">登录后即可查看比赛、自助报名参赛</div>
+
+      <div class="form-group">
+        <div class="form-label">账号</div>
+        <div class="p-field">
+          <span class="p-field-ico">&#128100;</span>
+          <input class="input input-lg" id="login_account" placeholder="手机号 / 用户名 / 邮箱" autocomplete="username">
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">密码</div>
+        <div class="pw-wrap">
+          <input class="input input-lg" id="login_password" type="password" placeholder="请输入登录密码" autocomplete="current-password">
+          <button type="button" class="pw-eye" onclick="PlayerApp.togglePw('login_password', this)" title="显示/隐藏">&#128065;</button>
+        </div>
+      </div>
+
+      <button class="btn btn-gold btn-lg btn-block auth-submit" onclick="PlayerApp.doLogin()">登&nbsp;录</button>
+
+      <div class="auth-links">
+        <a onclick="PlayerApp.goAuth('register')">注册新账号</a>
+        <span class="auth-sep"></span>
+        <a onclick="PlayerApp.goAuth('forgot')">忘记密码？</a>
+        <span class="auth-sep"></span>
+        <a onclick="PlayerApp.goAuth('qrlogin')">扫码登录</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 邮箱验证码登录 ============ -->
+  <section id="view-login-email" class="view hidden">
+    <div class="auth-hero">
+      <div class="auth-logo-badge">&#128231;</div>
+      <div class="auth-club">邮箱验证码登录</div>
+      <div class="auth-tagline">输入已绑定并验证的邮箱，收取一次性验证码（无需密码）</div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab" onclick="PlayerApp.goAuth('login')">账号密码</button>
+        <button type="button" class="auth-tab active">邮箱验证码</button>
+        <button type="button" class="auth-tab" id="login_phone_entry2" style="display:none;" onclick="PlayerApp.showView('login-phone')">手机验证码</button>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">邮箱</div>
+        <div class="p-field">
+          <span class="p-field-ico">&#9993;</span>
+          <input class="input input-lg" id="le_email" type="email" placeholder="已绑定的邮箱" autocomplete="email">
+        </div>
+      </div>
+      <div class="form-group code-row">
+        <input class="input input-lg" id="le_code" placeholder="邮箱验证码" maxlength="6" autocomplete="one-time-code">
+        <button class="btn btn-outline btn-code" type="button" id="le_sendcode" onclick="PlayerApp.sendLoginEmailCode()">获取验证码</button>
+      </div>
+      <div class="code-hint" id="le_hint"></div>
+
+      <button class="btn btn-gold btn-lg btn-block auth-submit" onclick="PlayerApp.doLoginEmailCode()">登&nbsp;录</button>
+      <div class="auth-back"><a onclick="PlayerApp.goAuth('login')">&larr; 返回账号密码登录</a></div>
+    </div>
+  </section>
+
+  <!-- ============ 手机验证码登录 ============ -->
+  <section id="view-login-phone" class="view hidden">
+    <div class="auth-hero">
+      <div class="auth-logo-badge">&#128241;</div>
+      <div class="auth-club">手机验证码登录</div>
+      <div class="auth-tagline">输入已绑定手机号，收取一次性验证码（无需密码）</div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab" onclick="PlayerApp.goAuth('login')">账号密码</button>
+        <button type="button" class="auth-tab" onclick="PlayerApp.showView('login-email')">邮箱验证码</button>
+        <button type="button" class="auth-tab active" id="login_phone_entry3">手机验证码</button>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">手机号</div>
+        <div class="p-field">
+          <span class="p-field-ico">&#128241;</span>
+          <input class="input input-lg" id="lp_phone" type="tel" maxlength="11" placeholder="已绑定的 11 位手机号" autocomplete="tel">
+        </div>
+      </div>
+      <div class="form-group code-row">
+        <input class="input input-lg" id="lp_code" placeholder="手机验证码" maxlength="6" autocomplete="one-time-code">
+        <button class="btn btn-outline btn-code" type="button" id="lp_sendcode" onclick="PlayerApp.sendLoginPhoneCode()">获取验证码</button>
+      </div>
+      <div class="code-hint" id="lp_hint"></div>
+
+      <button class="btn btn-gold btn-lg btn-block auth-submit" onclick="PlayerApp.doLoginPhoneCode()">登&nbsp;录</button>
+      <div class="auth-back"><a onclick="PlayerApp.goAuth('login')">&larr; 返回账号密码登录</a></div>
+    </div>
+  </section>
+
+  <!-- ============ 注册视图 ============ -->
+  <section id="view-register" class="view hidden">
+    <div class="auth-hero">
+      <div class="auth-logo-badge" id="pRegLogo">&#127873;</div>
+      <div class="auth-club">创建选手账号</div>
+      <div class="auth-tagline">注册成功后即可用余额或门票报名参赛</div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-block">
+        <div class="auth-block-title">① 基本信息</div>
+        <div class="form-group">
+          <div class="form-label">昵称 <span class="req">*</span></div>
+          <input class="input input-lg" id="reg_nickname" placeholder="比赛中显示的名字（≤20 字）" maxlength="20" autocomplete="nickname">
+        </div>
+        <div class="form-group">
+          <div class="form-label">账号名（选填）</div>
+          <input class="input input-lg" id="reg_username" placeholder="3-20 位字母/数字/符号" maxlength="20" autocomplete="username">
+          <div class="field-tip">留空将由系统生成默认账号名，登录后可在「我的」中修改一次</div>
+        </div>
+      </div>
+
+      <div class="auth-block">
+        <div class="auth-block-title">② 安全验证</div>
+        <div class="form-group">
+          <div class="form-label">手机号 <span class="req">*</span></div>
+          <input class="input input-lg" id="reg_phone" type="tel" placeholder="11 位手机号" maxlength="11" autocomplete="tel">
+        </div>
+        <div class="form-group code-row" id="reg_phonecode_row">
+          <input class="input input-lg" id="reg_phonecode" placeholder="手机验证码" maxlength="6" autocomplete="one-time-code">
+          <button class="btn btn-outline btn-code" type="button" id="reg_sendphone" onclick="PlayerApp.sendRegPhoneCode()">获取验证码</button>
+        </div>
+        <div class="field-tip" id="reg_phone_tip"></div>
+
+        <div class="form-group" style="margin-top:12px;">
+          <div class="form-label">邮箱 <span class="req">*</span></div>
+          <input class="input input-lg" id="reg_email" type="email" placeholder="用于找回密码与验证码登录" autocomplete="email">
+        </div>
+        <div class="form-group code-row" id="reg_emailcode_row">
+          <input class="input input-lg" id="reg_code" placeholder="邮箱验证码" maxlength="6" autocomplete="one-time-code">
+          <button class="btn btn-outline btn-code" type="button" id="reg_sendcode" onclick="PlayerApp.sendRegCode()">获取验证码</button>
+        </div>
+        <div class="field-tip" id="reg_email_tip"></div>
+        <div class="code-hint" id="reg_hint"></div>
+      </div>
+
+      <div class="auth-block">
+        <div class="auth-block-title">③ 设置密码</div>
+        <div class="form-group">
+          <div class="form-label">密码 <span class="req">*</span></div>
+          <div class="pw-wrap">
+            <input class="input input-lg" id="reg_password" type="password" placeholder="至少 6 位" autocomplete="new-password">
+            <button type="button" class="pw-eye" onclick="PlayerApp.togglePw('reg_password', this)" title="显示/隐藏">&#128065;</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">确认密码 <span class="req">*</span></div>
+          <div class="pw-wrap">
+            <input class="input input-lg" id="reg_password2" type="password" placeholder="再次输入密码" autocomplete="new-password">
+            <button type="button" class="pw-eye" onclick="PlayerApp.togglePw('reg_password2', this)" title="显示/隐藏">&#128065;</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="agree-row">
+        <input type="checkbox" id="reg_agree" checked>
+        <span>我已阅读并同意 <a onclick="PlayerApp.showLegalModal('agreement')">《用户服务协议》</a> 与 <a onclick="PlayerApp.showLegalModal('privacy')">《隐私政策》</a></span>
+      </label>
+
+      <button class="btn btn-gold btn-lg btn-block auth-submit" onclick="PlayerApp.doRegister()">注册并登录</button>
+      <div class="auth-back"><a onclick="PlayerApp.goAuth('login')">&larr; 已有账号，返回登录</a></div>
+    </div>
+  </section>
+
+  <!-- ============ 忘记密码 ============ -->
+  <section id="view-forgot" class="view hidden">
+    <div class="auth-hero">
+      <div class="auth-logo-badge">&#128274;</div>
+      <div class="auth-club">找回密码</div>
+      <div class="auth-tagline">通过注册邮箱或已绑定手机号验证码重置密码</div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-block-title">选择验证方式</div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="fp_channel_email" onclick="PlayerApp.setForgotChannel('email')">邮箱验证码</button>
+        <button type="button" class="auth-tab" id="fp_channel_phone" onclick="PlayerApp.setForgotChannel('phone')" style="display:none;">手机验证码</button>
+      </div>
+
+      <div class="form-group" id="fp_email_row">
+        <div class="form-label">邮箱</div>
+        <input class="input input-lg" id="fp_email" type="email" placeholder="注册时使用的邮箱" autocomplete="email">
+      </div>
+      <div class="form-group" id="fp_phone_row" style="display:none;">
+        <div class="form-label">手机号</div>
+        <input class="input input-lg" id="fp_phone" type="tel" maxlength="11" placeholder="已绑定的 11 位手机号" autocomplete="tel">
+      </div>
+      <div class="form-group code-row">
+        <input class="input input-lg" id="fp_code" placeholder="验证码" maxlength="6" autocomplete="one-time-code">
+        <button class="btn btn-outline btn-code" type="button" id="fp_sendcode" onclick="PlayerApp.sendResetCodeAny()">获取验证码</button>
+      </div>
+      <div class="code-hint" id="fp_hint"></div>
+      <div class="form-group">
+        <div class="form-label">新密码</div>
+        <div class="pw-wrap">
+          <input class="input input-lg" id="fp_password" type="password" placeholder="新密码（至少 6 位）" autocomplete="new-password">
+          <button type="button" class="pw-eye" onclick="PlayerApp.togglePw('fp_password', this)" title="显示/隐藏">&#128065;</button>
+        </div>
+      </div>
+
+      <button class="btn btn-gold btn-lg btn-block auth-submit" onclick="PlayerApp.doResetPassword()">重置密码</button>
+      <div class="auth-back"><a onclick="PlayerApp.goAuth('login')">&larr; 返回登录</a></div>
+    </div>
+  </section>
+
+  <!-- ============ 扫码登录 ============ -->
+  <section id="view-qrlogin" class="view hidden">
+    <div class="auth-hero">
+      <div class="auth-logo-badge">&#128248;</div>
+      <div class="auth-club">扫码登录</div>
+      <div class="auth-tagline">请用已登录的手机微信 / 浏览器扫码确认</div>
+    </div>
+
+    <div class="auth-card">
+      <div class="qr-wrap">
+        <div class="qr-box"><img id="qrLoginImg" alt="登录二维码"></div>
+      </div>
+      <div class="qr-status" id="qrLoginStatus">正在生成二维码…</div>
+      <button class="btn btn-block" onclick="PlayerApp.refreshQRLogin()">刷新二维码</button>
+      <div class="auth-back"><a onclick="PlayerApp.goAuth('login')">&larr; 返回登录</a></div>
+    </div>
+  </section>
+
+  <!-- ============ 主应用（登录后） ============ -->
+  <section id="view-app" class="view hidden">
+    <div id="appBody"></div>
+  </section>
+</main>
+
+<!-- 底部导航（登录后显示） -->
+<nav class="p-tabbar hidden" id="tabbar">
+  <div class="tab active" data-tab="events">
+    <span class="tab-icon">&#9824;</span>
+    <span>赛事</span>
+  </div>
+  <div class="tab" data-tab="ranking">
+    <span class="tab-icon">&#9819;</span>
+    <span>排名</span>
+  </div>
+  <div class="tab" data-tab="history">
+    <span class="tab-icon">&#9636;</span>
+    <span>战绩</span>
+  </div>
+  <div class="tab" data-tab="showcase" id="tabShowcase" style="display:none;">
+    <span class="tab-icon">&#10022;</span>
+    <span>风采</span>
+  </div>
+  <div class="tab" data-tab="mine">
+    <span class="tab-icon">&#9673;</span>
+    <span>我的</span>
+  </div>
+</nav>
+
+<!-- 弹窗容器 -->
+<div id="modalContainer"></div>
+<div id="toast-container"></div>
+
+<script src="js/lib/qrcode.js"></script>
+<script src="js/blinds.js"></script>
+<script src="js/player.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "历史成绩",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    }
+}

@@ -1,0 +1,155 @@
+<view class="page page--tab">
+
+  <view wx:if="{{loading}}" class="loading"><view class="dot"></view><view class="dot"></view><view class="dot"></view></view>
+
+  <block wx:elif="{{list.length===0}}">
+    <view class="p-notice">💡 暂无可报名的比赛。已结束的比赛可在「我的 → 历史成绩」中查看你的名次与奖励。</view>
+    <view class="empty"><view class="icon">🏆</view><view>暂无进行中的比赛</view></view>
+  </block>
+
+  <block wx:else>
+    <view class="t-card list-item tap {{item.joined?'signed':''}}" wx:for="{{list}}" wx:key="id" bindtap="openDetail" data-id="{{item.id}}">
+      <!-- 头部：类型 / LIVE / 状态 -->
+      <view class="t-head">
+        <text class="badge {{item.typeClass}}">{{item.typeLabel}}</text>
+        <text wx:if="{{item.isLive}}" class="t-live"><text class="t-live-dot"></text>LIVE</text>
+        <view class="grow"></view>
+        <text class="badge {{item.status}}">{{item.statusLabel}}</text>
+      </view>
+
+      <!-- 标题 -->
+      <view class="t-name">{{item.name}}</view>
+
+      <!-- 赛事标签（后台自定义，卡片直接展示赛事特点） -->
+      <view class="t-tags" wx:if="{{item.tags.length}}">
+        <text class="t-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+      </view>
+
+      <!-- 指标格：每个需要的票种单独一格 + 人数 / 起始筹码 -->
+      <view class="t-metrics" style="{{item.metricsStyle}}">
+        <view class="t-metric" wx:for="{{item.entryCond.boxes}}" wx:for-item="box" wx:key="name">
+          <text class="b">{{box.name}}</text>
+          <text class="s">{{box.name === '免费' ? '报名' : box.num + ' 张'}}</text>
+        </view>
+        <view class="t-metric">
+          <text class="b">{{item.total}}<text class="s2">{{item.maxText}}</text></text>
+          <text class="s">已报名</text>
+        </view>
+        <view class="t-metric">
+          <text class="b">{{item.startingStack}}</text>
+          <text class="s">起始筹码</text>
+        </view>
+      </view>
+
+      <!-- 开赛时间条 -->
+      <view class="t-when" wx:if="{{item.startText}}">
+        <text class="t-when-k">🕒 开赛</text>
+        <text class="t-when-v">{{item.startText}}</text>
+      </view>
+
+      <!-- 报名规则（金色，与 web rulesLine 同文案） -->
+      <view class="t-rules" wx:if="{{item.rulesText}}">📍 {{item.rulesText}}</view>
+
+      <!-- 我的桌位 -->
+      <view class="my-seat" wx:if="{{item.joined && item.tableText}}">📷 {{item.tableText}}</view>
+
+      <!-- 操作行：查看详情居左，按钮统一右对齐；报名截止等提示另起一行，换行更自然 -->
+      <view class="t-actions">
+        <text class="detail-hint">📊 查看详情 ›</text>
+        <view class="t-act-right">
+          <block wx:if="{{item.joined}}">
+            <button class="btn small success" wx:if="{{item.canAddon}}" catchtap="addon" data-id="{{item.id}}">Addon</button>
+            <button class="btn small warn" wx:if="{{item.canRebuy}}" catchtap="rebuy" data-id="{{item.id}}">Rebuy</button>
+            <button class="btn small danger" wx:if="{{item.canWithdraw}}" catchtap="withdraw" data-id="{{item.id}}">退赛</button>
+          </block>
+          <block wx:else>
+            <button class="btn small primary" catchtap="signup" data-id="{{item.id}}" disabled="{{!item.canSignup}}">
+              {{item.canSignup ? (item.late?'迟到报名':'报 名') : '不可报名'}}
+            </button>
+          </block>
+        </view>
+      </view>
+      <text class="act-hint-line" wx:if="{{(item.joined && !item.canWithdraw && item.withdrawHint) || (!item.joined && !item.canSignup && item.signupHint)}}">{{item.joined ? item.withdrawHint : item.signupHint}}</text>
+    </view>
+  </block>
+
+  <!-- 比赛详情弹窗（与 web 一致） -->
+  <view class="mask" wx:if="{{showDetail}}" bindtap="closeDetail">
+    <view class="sheet detail-sheet" catchtap="noop">
+      <view class="sheet-head">
+        <text class="sheet-title">比赛详情</text>
+        <text class="sheet-close" bindtap="closeDetail">✕</text>
+      </view>
+      <scroll-view scroll-y class="detail-body">
+        <view wx:if="{{detail}}">
+          <view class="row" style="gap:12rpx;align-items:center;">
+            <text class="t-name">{{detail.name}}</text>
+            <text class="badge {{detail.typeClass}}">{{detail.typeLabel}}</text>
+          </view>
+          <view style="margin:10rpx 0 18rpx;">
+            <text class="badge {{detail.statusClass}}">{{detail.statusLabel}}</text>
+          </view>
+
+          <view class="t-tags" wx:if="{{detail.tags.length}}">
+            <text class="t-tag" wx:for="{{detail.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+          </view>
+
+          <view class="kv"><view class="k">开赛时间</view><view class="v">{{detail.startText}}</view></view>
+          <view class="kv"><view class="k">盲注结构</view><view class="v">{{detail.blindName}}</view></view>
+          <view class="kv"><view class="k">起始筹码</view><view class="v">{{detail.startingStack}}</view></view>
+          <view class="kv"><view class="k">级别时长</view><view class="v">{{detail.levelText}}</view></view>
+          <view class="kv"><view class="k">报名规则</view><view class="v">{{detail.rulesText}}</view></view>
+
+          <!-- 统计 -->
+          <view class="d-grid">
+            <view class="d-box" wx:for="{{detail.statBoxes}}" wx:key="label">
+              <view class="num {{item.cls}}">{{item.num}}</view><view class="label">{{item.label}}</view>
+            </view>
+          </view>
+
+          <!-- 我的信息 -->
+          <view wx:if="{{detail.myInfo}}" class="d-card">
+            <view class="d-card-title">我的信息</view>
+            <view class="d-grid">
+              <view class="d-box"><view class="num">{{detail.myInfo.tableText}}</view><view class="label">桌位</view></view>
+              <view class="d-box"><view class="num">{{detail.myInfo.stack}}</view><view class="label">筹码</view></view>
+              <view class="d-box"><view class="num">{{detail.myInfo.rebuyCount}}</view><view class="label">Rebuy</view></view>
+              <view class="d-box"><view class="num {{detail.myInfo.elim?'red':'green'}}">{{detail.myInfo.statusLabel}}</view><view class="label">状态</view></view>
+            </view>
+          </view>
+
+          <!-- 奖励圈（表头 + 分列，与 web 端表格一致） -->
+          <view wx:if="{{detail.hasReward}}" class="d-section">
+            <view class="d-section-title">{{detail.reward.title}}<text wx:if="{{detail.reward.hint}}" class="rw-hint">{{detail.reward.hint}}</text></view>
+            <view class="rw-table">
+              <view class="rw-head">
+                <view class="rw-c {{col.pos?'pos':''}}" wx:for="{{detail.reward.columns}}" wx:for-item="col" wx:key="key">{{col.label}}</view>
+              </view>
+              <view class="rw-line" wx:for="{{detail.reward.rows}}" wx:key="key">
+                <view class="rw-c pos">{{item.medal}}</view>
+                <view class="rw-c {{c.cls}}" wx:for="{{item.cells}}" wx:for-item="c" wx:key="*this">{{c.text}}</view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 参赛人员 -->
+          <view class="d-section">
+            <view class="d-section-title">🧑‍💼 参赛人员（{{detail.rows.length}} 人）</view>
+            <view class="p-row {{item.elim?'is-elim':''}} {{item.isMe?'is-me':''}}" wx:for="{{detail.rows}}" wx:key="seatKey">
+              <avatar name="{{item.name}}" src="{{item.avatar}}" size="sm"></avatar>
+              <view class="p-main">
+                <text class="p-name">{{item.isMe?'⭐ ':''}}{{item.name}}{{item.isMe?'（我）':''}}</text>
+                <text class="p-sub">第{{item.tableNo}}桌 {{item.seatNo}}号 · 筹码 {{item.stack}}{{item.rebuyCount?' · Rebuy×'+item.rebuyCount:''}}{{item.addonCount?' · Addon×'+item.addonCount:''}}</text>
+              </view>
+              <text class="p-status {{item.elim?'red':'green'}}">{{item.elim?'已淘汰':'在赛'}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+</view>
+
+<!-- 公告弹层（共用）：进入自动弹 / 「📢 公告」按钮同一套 -->
+<include src="/pages/notice/notice-popup.wxml" />

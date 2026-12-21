@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="7j6zDUMMDZqdHosaLeSCgp">
+<head data-page-node-id="aVtFeJeEfmslbOO1CYzzYG">
+  <meta charset="UTF-8" data-page-node-id="k9RW0R887AaISXTinUm7QO">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" data-page-node-id="3KAastoADV2T92Hae4eJGB">
+  <title>智竞比赛大屏</title>
+  <link rel="stylesheet" href="css/common.css" data-page-node-id="LhncHrm0K1BzqMZfBFwovN">
+  <link rel="stylesheet" href="css/screen.css" data-page-node-id="pOJhEIGFCQMPDGGjGzTYRb">
+</head>
+<body data-role="screen" data-page-node-id="chBBf3dLQK5JHAUUx5Tx36">
+
+<!-- 全屏按钮 -->
+<button class="screen-fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()" data-page-node-id="znBJlCbVJsYw1YcnDGGRLN">
+  <span data-page-node-id="Du248UAwo6JseOm0VeWI3D">&#128197;</span>
+  <span data-page-node-id="9mQq05B4ZBFlwmXCxgeF57">全屏</span>
+</button>
+
+<!-- 竖屏引导：大屏为 16:9 横向布局，竖屏下等比缩放会上下留白，提示横屏效果更佳（不遮挡内容，可关闭） -->
+<div class="screen-rotate-hint" id="screenRotateHint" data-page-node-id="rtHntScrnOrient01">
+  <span data-page-node-id="rtHntScrnOrient02">&#128241; 横屏查看效果更佳</span>
+  <button type="button" onclick="this.parentNode.style.display='none'" aria-label="关闭提示" data-page-node-id="rtHntScrnOrient03">&times;</button>
+</div>
+
+<!-- 返回赛事总览（浏览历史比赛时显示） -->
+<button class="screen-back-overview hidden" id="backOverviewBtn" onclick="screenShowOverview()" data-page-node-id="VOl7hRZFbUTYrlvnyjhAnP">
+  &#8592; 返回赛事总览
+</button>
+
+<!-- 空状态 -->
+<div class="screen-empty hidden" id="screenEmpty" data-page-node-id="KUO56HfD9t2f2gWOHjvks9">
+  <div class="empty-icon" data-page-node-id="SzlHmbATGr0PvGAnaV5jP7">&#127183;</div>
+  <div class="empty-title" data-page-node-id="3ppcRsqQBq1ddG07abc134">暂无进行中的比赛</div>
+  <div class="empty-desc" data-page-node-id="tvjsxyrOUIJGiwEwzrTHb1">请在管理后台创建并开始比赛</div>
+  <a href="/" class="empty-link" data-page-node-id="WjBQMSIOsrVpKzWSgsNVAw">&#8592; 返回首页</a>
+  <!-- 历史赛事总览（按日期分组，可展开/收起） -->
+  <div class="history-overview" id="historyOverview" data-page-node-id="VAL4sAl6m7xc8GIekbzJAA">
+    <div class="ho-title" data-page-node-id="s0tuRF1R8jqR9b0u70KVMw">&#128197; 历史赛事记录</div>
+    <div class="ho-groups" id="historyGroups" data-page-node-id="WlTPnaqpeY4dtnyBl5Zh5Z"><!-- 动态生成 --></div>
+  </div>
+</div>
+
+<!-- 状态覆盖层（暂停 / 结束） -->
+<div class="screen-status-overlay hidden" id="statusOverlay" data-page-node-id="rJJFygN4k1bHoPSNr2rF5A">
+  <div class="status-overlay-content" data-page-node-id="pYDCgjtqoriuXmpx5lsPTK">
+    <div class="status-icon" id="statusIcon" data-page-node-id="q2NvaUzgBwA5UOdyVEOAIe">&#9208;</div>
+    <div class="status-title" id="statusTitle" data-page-node-id="bHfq7k99Hc0aBJMwymsnIt">比赛已暂停</div>
+    <div class="status-sub" id="statusSub" data-page-node-id="J1M4COkXsGhPlTXXPtbhjr"></div>
+  </div>
+</div>
+
+<!-- 冠军庆祝层（比赛结束瞬间，动态特效，约 30s 后进入颁奖台） -->
+<div class="champion-celebration hidden" id="championCelebration" data-page-node-id="XQhb5YCSFQso1VJwLoOndH">
+  <div class="champ-rays" id="champRays" data-page-node-id="yVK4LYYVRp69EKqveCpYcr"></div>
+  <div class="champ-confetti" id="champConfetti" data-page-node-id="JdctDQurIqxWedJYVCcPgi"></div>
+  <div class="champ-content" data-page-node-id="J1Hx6h8iX3XS3wDbTYDc9P">
+    <div class="champ-crown" data-page-node-id="3hz4r7v6AxASVIoaFGmrnO">&#128081;</div>
+    <div class="champ-title" data-page-node-id="GjGFLXHkaNHRuroXFV8KWT">CHAMPION</div>
+    <div class="champ-avatar" id="champAvatar" data-page-node-id="Un1Y2mjmJn26lF6esKSgjZ"></div>
+    <div class="champ-name" id="champName" data-page-node-id="mW1KVxc6RZYqMgs9qZH4ZJ">--</div>
+    <div class="champ-event" id="champEvent" data-page-node-id="oUcI2cgDVkkdClBNQzAO9E">--</div>
+    <div class="champ-sub" data-page-node-id="y4LGNMyDx6qp2FFwhbkUaC">荣耀加冕 · 全场沸腾</div>
+  </div>
+</div>
+
+<!-- 颁奖台层（冠军特效结束后常驻展示：冠/亚/季军领奖台 + 其余获奖名次，点击任意处 / ESC 退出） -->
+<div class="award-podium hidden" id="awardPodium" data-page-node-id="oRfeBeZPfG3vBqGoQDadIV"></div>
+
+<!-- 大屏主体 -->
+<div class="screen-body hidden" id="screenBody" data-page-node-id="VPdnT6IKkn7cNWyotaXUKx">
+  <!-- 顶部 -->
+  <header class="screen-header" data-page-node-id="OlXppJeGP7wEC4R6RRdlag">
+    <div class="club-info" data-page-node-id="oTpnn2I29pRaLS9hr31yXp">
+      <svg class="club-emblem" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-page-node-id="aBpVbbuaUAO22RZQmoL3Fs">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#c9a24b" stroke-width="2" data-page-node-id="uHLZgyXHNnKEm11URjTwhM"/>
+        <path d="M50 32 C 43 43, 30 49, 30 60 C 30 68, 37 72, 43 68 L 43 76 L 57 76 L 57 68 C 63 72, 70 68, 70 60 C 70 49, 57 43, 50 32 Z" fill="#c9a24b" data-page-node-id="Ub1R9uSDimxDW7bwWy6UiE"/>
+      </svg>
+      <div class="club-text" data-page-node-id="BPa82aqg3EEzNkhPc0A2tY">
+        <div class="club-eyebrow" id="screenEyebrow" data-page-node-id="FaMAWrWxU3FwHYpv4lzxck">World Series of Poker</div>
+        <div class="club-name" id="screenClubName" data-page-node-id="1gTtpbxUZX2zKXzx2pvp4A">智竞俱乐部</div>
+        <div class="tournament-line" data-page-node-id="tybpkJe9joZ9GukggVYReC">
+          <span class="tournament-name" id="screenTournamentName" data-page-node-id="doyau2KBSCi1v58sgBcMTI">--</span>
+          <span class="screen-rules" id="screenRules" data-page-node-id="HLJUwznZRNh2sInciOsIsP"></span>
+        </div>
+      </div>
+    </div>
+    <div class="header-time" data-page-node-id="DrZH9Lu71B7iTV00UmtC15">
+      <div class="clock" id="screenClock" data-page-node-id="94RF4fqXYkDEOgsA0PRCgy">--:--</div>
+      <div class="date" id="screenDate" data-page-node-id="lyUUNVXKpnjzcAeUJiMrli">----</div>
+    </div>
+  </header>
+
+  <!-- 待开始横幅 -->
+  <div class="pending-banner hidden" id="pendingBanner" data-page-node-id="23n5K8JGvtw97DZCLT85Pn">&#9203; 比赛待开始</div>
+  <div class="auto-finish-banner hidden" id="autoFinishBanner" data-page-node-id="qCmAJB6wl0044oXOssPvTH"></div>
+
+  <!-- 主体 -->
+  <div class="screen-main" data-page-node-id="H1lOxHUJNQJctAgsUlaMyo">
+    <!-- 左侧：统计信息 + 选手排名（第十八轮：排名与参赛数据放一起） -->
+    <div class="screen-left" data-page-node-id="BSJ7B2AMvfx9Jf8AWC9Ubq">
+      <div class="stats-panel" data-page-node-id="vxyMFTlmVrUfpLXomPGRU0">
+        <div class="stat-row" data-page-node-id="a490zSppr7kgCgmmgOnABm">
+          <span class="sr-label" data-page-node-id="r9WDzC6CUUEOUSDtN5EAFV">参赛人数</span>
+          <span class="sr-value blue" id="statTotalPlayers" data-page-node-id="oF6U3xHNUaJCtV9BZeHWKe">0</span>
+        </div>
+        <div class="stat-row" data-page-node-id="GPqP3ZOanAgE9adyyXThlR">
+          <span class="sr-label" data-page-node-id="crGSW2ZNEodRdT77AWPGuz">剩余人数</span>
+          <span class="sr-value green" id="statRemaining" data-page-node-id="NccGP1kJfZtb4TxtPUxlJd">0</span>
+        </div>
+        <div class="stat-row" data-page-node-id="aRUjwz3sJaMAk9FwCVZX8c">
+          <span class="sr-label" data-page-node-id="WVrLJCkSADhxJ2QmHMYgmw">已淘汰</span>
+          <span class="sr-value" id="statEliminated" data-page-node-id="8LBgg0GbUPp1G64gGvLII5">0</span>
+        </div>
+        <div class="stat-row" data-page-node-id="WtMVOXtPGOFHgCqGBRKtR6">
+          <span class="sr-label" data-page-node-id="nGJjoChlzhiQUdykAXwxVA">平均筹码</span>
+          <span class="sr-value gold" id="statAvgStack" data-page-node-id="TE1WoBbwxle1Ot9bY046e6">0</span>
+        </div>
+        <div class="stat-row" data-page-node-id="0GmoXymmrsyUg8vMHIqahw">
+          <span class="sr-label" data-page-node-id="x9SwD56kiaFfJhY21LTRuA">重买入次数</span>
+          <span class="sr-value" id="statRebuys" data-page-node-id="x04BQE2SNhwBcf1GxN502H">0</span>
+        </div>
+        <div class="stat-row" data-page-node-id="YX3MVA9g64cTsg6Gfekf7F">
+          <span class="sr-label" data-page-node-id="Fk2WOgB88PzwCetrEqNGWm">附加买入</span>
+          <span class="sr-value" id="statAddons" data-page-node-id="rOPskgFKB0pKuf6EY7zyKC">0</span>
+        </div>
+        <div class="stat-row" data-page-node-id="KIPoQKKNoUGWJAjtaQpSLD">
+          <span class="sr-label" data-page-node-id="UjsmhqXtY15clFZfrzxSkz">当前桌数</span>
+          <span class="sr-value" id="statTables" data-page-node-id="jn0tovncgR0zXEOx2SPxNc">0</span>
+        </div>
+      </div>
+
+      <!-- 选手排名（与参赛数据同列） -->
+      <div class="left-ranking" data-page-node-id="A9NEWFToUOZ2fGnrOOx7XR">
+        <div class="section-title" data-page-node-id="MWZ67Q8YDrE2JYNaFKc9xR">&#127942; 参赛选手</div>
+        <div class="ranking-list" id="rankingList" data-page-node-id="3GaQ30mVtn8KmDzaYMJevh">
+          <!-- 动态生成 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 中间：盲注主舞台（含倒计时） -->
+    <div class="screen-center" data-page-node-id="ayLHktCi2QMFi4wA38vCo2">
+      <!-- 盲注大屏（主视觉） -->
+      <div class="blind-hero" id="blindHero" data-page-node-id="ibfebqivwB54L5pshzcz3H">
+        <!-- 自适应容器：内容超出面板时由 JS 等比缩小（fitHeroStage），避免大额盲注/长文本溢出界面 -->
+        <div class="hero-fit" id="heroFit" data-page-node-id="heroFitWrap01">
+        <div class="hero-level-row" data-page-node-id="qKBt5fgTbWB1KblRETtFAN">
+          <span class="hero-level" id="levelNumber" data-page-node-id="1glkAzsqiHt48VAKX0sDoB">1</span>
+          <span class="hero-level-label" data-page-node-id="EnBJ6UUodjmmseSO8KuGj4">Level</span>
+          <span class="hero-rebuy-badge hidden" id="rebuyBadge" data-page-node-id="kw5WFyKrqi5dcNcTPJ8XG0">REBUY 阶段</span>
+        </div>
+        <div class="blind-values" data-page-node-id="N7gNdhgL6xrlYXqK0GwvQ7">
+          <div class="blind-group" data-page-node-id="RwlluVJHOZcH8jb4M1iGDk">
+            <span class="blind-sb" id="blindSB" data-page-node-id="IZoxdrCPbV0FICGp0rClbN">50</span>
+            <span class="blind-caption" data-page-node-id="n5SlB7LtaAIBwwfzazT2eR">小盲</span>
+          </div>
+          <span class="blind-sep" data-page-node-id="TCsEcBxR0ZgXIMfWumbxjr">/</span>
+          <div class="blind-group" data-page-node-id="icZfaPdFWAzDV7XaL9ab8j">
+            <span class="blind-bb" id="blindBB" data-page-node-id="SjKpZGgzfECeCuHsYsfcRv">100</span>
+            <span class="blind-caption" data-page-node-id="SKnzyUDzK7E1mjWKJH7aoo">大盲</span>
+          </div>
+        </div>
+        <div class="ante-row" data-page-node-id="IegSdnJ0jNo3FFJSk0etKe">
+          <span class="ante-label" data-page-node-id="8DGA3NtA93yM8fNKp5CsUn">前注 Ante</span>
+          <span class="ante-num" id="blindAnte" data-page-node-id="cVFVuKH9maLGcqRtcHZRio">100</span>
+          <span class="ante-divider" data-page-node-id="mYPehYawIyhKemSoL8xaBE">|</span>
+          <span class="ante-label" data-page-node-id="yTHCdAAtaEQ75qgCjQJftC">下一级别</span>
+          <span class="ante-num next" id="nextBlinds" data-page-node-id="Li7JDBX8H3oGjhvwf5sLe9">100 / 200</span>
+        </div>
+        <!-- 倒计时（主舞台内，大字号） -->
+        <div class="hero-timer" data-page-node-id="DZYn1GJUcOpplTgwPyeACd">
+          <div class="timer-label" id="heroTimerLabel" data-page-node-id="1dAPl8U9CeXgDDX1BcQod2">下一级别倒计时</div>
+          <div class="timer-display" id="timerDisplay" data-page-node-id="ADBFSAztckIDcZ56K7KmWs">20:00</div>
+          <div class="timer-progress" data-page-node-id="shT14UU4rBweWGepSrgXal">
+            <div class="timer-progress-bar" id="timerBar" style="width: 100%" data-page-node-id="Nin32rtyfEbJb40KT4k26W"></div>
+          </div>
+        </div>
+        </div><!-- /hero-fit -->
+      </div>
+    </div>
+
+    <!-- 右侧：奖励圈 -->
+    <div class="screen-right" data-page-node-id="cqACbzARkiEwLfSptlnaZI">
+      <div class="reward-card" data-page-node-id="EUhZUNrraTf0aZGPiOQVlx">
+        <div class="reward-title" data-page-node-id="PbltEjqXIWR6xNFLzfyJdY">&#127942; 奖励圈</div>
+        <div class="reward-info" id="rewardInfo" data-page-node-id="vcoE517xAwNkzzZoLhNWhJ">
+          <!-- 动态生成 -->
+        </div>
+      </div>
+      <div class="itm-card" data-page-node-id="AgYJGAxCihR2xhNOC8CEiL">
+        <div class="itm-title" data-page-node-id="sA7xkFdGRHXlyXoXZ9WOrO">&#128202; 当前进圈选手</div>
+        <div class="itm-list" id="itmList" data-page-node-id="uJI2kizq23z8VOT7xHO9nP">
+          <!-- 动态生成 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <footer class="screen-footer" data-page-node-id="88zXxBLfQUokiAXx4TUjOi">
+    <div class="footer-stat" data-page-node-id="QcB0TWySH3OtNSj8e4OmXf">
+      <span class="fs-value" id="footerBuyIn" data-page-node-id="PCxluvRg600j06XU1V9DkU">--</span>
+      <span class="fs-label" data-page-node-id="MK8skn1DJEV9bB0oUlZ6JC">报名门票</span>
+    </div>
+    <div class="footer-stat" data-page-node-id="jKE4SQVHT0PdFND7ZohHN8">
+      <span class="fs-value" id="footerBlindStructure" data-page-node-id="3w8QNZk1E1OdLrQIPxn7y0">--</span>
+      <span class="fs-label" data-page-node-id="3rOtdsNthghATsmmAchuUy">盲注结构</span>
+    </div>
+    <div class="footer-stat" data-page-node-id="330cJhJfsyYB0caZPQoF0H">
+      <span class="fs-value" id="footerStatus" data-page-node-id="7Z4Qhr6lk4FIUc0XsbbEH0">--</span>
+      <span class="fs-label" data-page-node-id="Y1dn3cUiNSbLCKrxaz3xia">比赛状态</span>
+    </div>
+    <div class="footer-stat" data-page-node-id="ktWMGEwBMLFh11EGgfG7UX">
+      <span class="fs-value" id="footerDuration" data-page-node-id="UdpV1oMdFTaD0tMVQbMsn0">--:--</span>
+      <span class="fs-label" data-page-node-id="tgWrBPdffBkDHiA8ERDQG6">已进行</span>
+    </div>
+    <div class="footer-stat" data-page-node-id="pEa8Ta50gHw4ErkDMsH2Mh">
+      <span class="fs-value" id="footerITM" data-page-node-id="1DHBxa2o6BC7SF5DrHTFAm">--</span>
+      <span class="fs-label" data-page-node-id="BFAIE7tF1f2FLW7OMI8eH6">ITM 名次</span>
+    </div>
+  </footer>
+</div>
+
+<script src="js/blinds.js"></script>
+<script src="js/store.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/screen.js"></script>
+</body>
+</html>

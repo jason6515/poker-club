@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "选手档案",
+  "usingComponents": {
+    "avatar": "../../components/avatar/index"
+  }
+}
