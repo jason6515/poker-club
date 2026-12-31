@@ -86,6 +86,33 @@ node tests/verify-exe-build.js dist/PokerClub.exe 19325
 
 `wechat-poker/` 为独立小程序工程，需使用微信开发者工具导入并上传发布；小程序不会被打包进 Windows exe。
 
+## 双端同步推送（GitHub + Gitee）
+
+本地仓库已配置 `github`、`gitee` 与合并远程 `all`，当前分支一次推送两端：
+
+```bash
+git push all
+```
+
+也可以使用脚本（等价）：
+
+```bash
+bash scripts/push-all.sh
+```
+
+Windows 下可运行 `scripts\push-all.bat`。
+
+重新克隆后如需恢复这套配置：
+
+```bash
+git remote add github https://github.com/jason6515/poker-club.git
+git remote add gitee https://gitee.com/jasonzhong1996/poker-club.git
+git remote add all https://github.com/jason6515/poker-club.git
+git remote set-url --add --push all https://github.com/jason6515/poker-club.git
+git remote set-url --add --push all https://gitee.com/jasonzhong1996/poker-club.git
+git config remote.all.push 'refs/heads/*:refs/heads/*'
+```
+
 ## 文档
 
 - `docs/产品文档.md`：完整业务规则与产品设计
